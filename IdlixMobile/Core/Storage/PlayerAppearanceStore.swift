@@ -9,7 +9,7 @@ public enum SubtitleSize: String, CaseIterable, Identifiable, Codable, Sendable 
 
     public var id: String { rawValue }
 
-    /// Proportional fraction of the video/overlay container height.
+    /// Proportional fraction of the video/overlay container reference height.
     public var fraction: CGFloat {
         switch self {
         case .small: return 0.040
@@ -17,6 +17,14 @@ public enum SubtitleSize: String, CaseIterable, Identifiable, Codable, Sendable 
         case .large: return 0.065
         case .extraLarge: return 0.080
         }
+    }
+
+    /// Computes an orientation-consistent subtitle font size for the given container.
+    /// Uses the shorter container dimension so portrait screens do not scale
+    /// subtitles by the full vertical screen height (>2x landscape height).
+    public func fontSize(for containerSize: CGSize) -> CGFloat {
+        let referenceHeight = min(containerSize.width, containerSize.height)
+        return max(12, referenceHeight * fraction)
     }
 
     /// Single source of truth for minimum safe Y position per subtitle size.

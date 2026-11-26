@@ -5,24 +5,44 @@ public actor PlaybackResolutionCache {
 
     private struct CachedPlayback {
         let playback: ResolvedPlayback
-        let timestamp: Date
+        let expiresAt: Date
     }
 
     private var cache: [String: CachedPlayback] = [:]
     private var activePrewarms: [String: Task<ResolvedPlayback, Error>] = [:]
-    private let ttl: TimeInterval = 3600
+    private let defaultTtl: TimeInterval = 300
 
     public init() {}
 
-    public func get(key: String) -> ResolvedPlayback? {
-        if let entry = cache[key], Date().timeIntervalSince(entry.timestamp) < ttl {
+    public func get(key: String, now: Date = Date()) -> ResolvedPlayback? {
+        guard let entry = cache[key] else { return nil }
+        if now < entry.expiresAt {
             return entry.playback
         }
+        cache.removeValue(forKey: key)
         return nil
     }
 
-    public func set(key: String, playback: ResolvedPlayback) {
-        cache[key] = CachedPlayback(playback: playback, timestamp: Date())
+    public func set(key: String, playback: ResolvedPlayback, ttl: TimeInterval? = nil, now: Date = Date()) {
+        let effectiveTtl = min(max(ttl ?? defaultTtl, 30), defaultTtl)
+        cache[key] = CachedPlayback(playback: playback, expiresAt: now.addingTimeInterval(effectiveTtl))
+    }
+
+    public func invalidate(contentId: String) {
+        let suffix = ":\(contentId)"
+        let matchingKeys = cache.keys.filter { $0.hasSuffix(suffix) }
+        for key in matchingKeys {
+            cache.removeValue(forKey: key)
+        }
+    }
+
+    public func pruneExpired(now: Date = Date()) {
+        let expiredKeys = cache.compactMap { key, entry in
+            now >= entry.expiresAt ? key : nil
+        }
+        for key in expiredKeys {
+            cache.removeValue(forKey: key)
+        }
     }
 
     public func getOngoing(key: String) -> Task<ResolvedPlayback, Error>? {
@@ -192,14 +212,15 @@ public final class IdlixRepository: @unchecked Sendable {
                 defer {
                     Task { await self.cache.removeOngoing(key: cacheKey) }
                 }
-                let resolved = try await self.resolveStreamInternal(
+                let (resolved, cacheTtl) = try await self.resolveStreamInternal(
                     contentType: contentType,
                     contentId: contentId,
                     contentTitle: contentTitle,
                     onCountdown: nil,
-                    onVerificationRequired: nil
+                    onVerificationRequired: nil,
+                    allowFreshGateRetry: false
                 )
-                await self.cache.set(key: cacheKey, playback: resolved)
+                await self.cache.set(key: cacheKey, playback: resolved, ttl: cacheTtl)
                 return resolved
             }
 
@@ -233,15 +254,16 @@ public final class IdlixRepository: @unchecked Sendable {
             }
         }
 
-        let res = try await resolveStreamInternal(
+        let (res, cacheTtl) = try await resolveStreamInternal(
             contentType: contentType,
             contentId: contentId,
             contentTitle: contentTitle,
             onCountdown: onCountdown,
-            onVerificationRequired: onVerificationRequired
+            onVerificationRequired: onVerificationRequired,
+            allowFreshGateRetry: true
         )
 
-        await cache.set(key: cacheKey, playback: res)
+        await cache.set(key: cacheKey, playback: res, ttl: cacheTtl)
         return res
     }
 
@@ -250,8 +272,9 @@ public final class IdlixRepository: @unchecked Sendable {
         contentId: String,
         contentTitle: String,
         onCountdown: (@Sendable (Int) -> Void)? = nil,
-        onVerificationRequired: (@Sendable (PlaybackVerificationChallenge) async -> String?)? = nil
-    ) async throws -> ResolvedPlayback {
+        onVerificationRequired: (@Sendable (PlaybackVerificationChallenge) async -> String?)? = nil,
+        allowFreshGateRetry: Bool = true
+    ) async throws -> (playback: ResolvedPlayback, cacheTtl: TimeInterval?) {
         var targetType = contentType
         var targetId = contentId
 
@@ -435,6 +458,21 @@ public final class IdlixRepository: @unchecked Sendable {
                         throw NSError(domain: "IdlixRepository", code: statusCode, userInfo: [NSLocalizedDescriptionKey: msg])
                     }
 
+                    // Stale/invalid gate token or expired auth session (400/401/403):
+                    // attempt a single recovery by refreshing auth (if applicable) and re-fetching a fresh gate token.
+                    if (statusCode == 400 || statusCode == 401 || statusCode == 403) && allowFreshGateRetry {
+                        _ = await apiClient.refreshAuthSessionIfNeeded(forOrigin: resolvedOrigin)
+                        await cache.invalidate(contentId: targetId)
+                        return try await resolveStreamInternal(
+                            contentType: targetType,
+                            contentId: targetId,
+                            contentTitle: contentTitle,
+                            onCountdown: onCountdown,
+                            onVerificationRequired: onVerificationRequired,
+                            allowFreshGateRetry: false
+                        )
+                    }
+
                     // Permanent 4xx (except 429) -> fail-fast immediately
                     if (400...499).contains(statusCode) && statusCode != 429 {
                         let msg = apiError?.error?.isEmpty == false
@@ -519,8 +557,32 @@ public final class IdlixRepository: @unchecked Sendable {
             }
         }
 
-        return ResolvedPlayback(
-            title: claimRes.title?.isEmpty == false ? claimRes.title! : contentTitle,
+        let resolvedTitle: String = {
+            let trimmedContentTitle = contentTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !trimmedContentTitle.isEmpty {
+                return trimmedContentTitle
+            }
+            return claimRes.title?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        }()
+
+        let resolvedCacheTtl: TimeInterval? = {
+            if let ttlSec = redeemRes.ttlSeconds, ttlSec > 0 {
+                return max(30, TimeInterval(ttlSec) - 30)
+            }
+            if let expiresAt = redeemRes.expiresAt, expiresAt > 0 {
+                let expirySeconds: TimeInterval = expiresAt > 1_000_000_000_000
+                    ? TimeInterval(expiresAt) / 1000.0
+                    : TimeInterval(expiresAt)
+                let remaining = expirySeconds - Date().timeIntervalSince1970 - 30
+                if remaining > 0 {
+                    return max(30, remaining)
+                }
+            }
+            return nil
+        }()
+
+        let playback = ResolvedPlayback(
+            title: resolvedTitle,
             hlsMasterUrl: redeemRes.url,
             subtitles: finalSubtitles,
             durationSec: claimRes.durationSec ?? 0,
@@ -529,6 +591,7 @@ public final class IdlixRepository: @unchecked Sendable {
             viewerTier: claimRes.viewerTier ?? playInfo.viewerTier,
             maxHeight: claimRes.maxHeight ?? playInfo.maxHeight
         )
+        return (playback: playback, cacheTtl: resolvedCacheTtl)
     }
 
     private func extractDid(fromGateToken gateToken: String) -> String? {

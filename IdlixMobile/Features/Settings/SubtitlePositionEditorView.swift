@@ -83,7 +83,7 @@ public struct SubtitlePositionEditorView: View {
 
                 // Interactive Video Preview Area
                 GeometryReader { videoGeo in
-                    let fontSize = max(12, videoGeo.size.height * app.subtitleSize.fraction)
+                    let fontSize = app.subtitleSize.fontSize(for: videoGeo.size)
 
                     ZStack {
                         // Mock 16:9 / 2.39:1 frame

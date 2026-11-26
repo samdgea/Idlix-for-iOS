@@ -138,6 +138,7 @@
 "cache_cleared" = "Cache Cleared!";
 "about_header" = "About";
 "app_version" = "App Version";
+"made_by" = "Made by";
 "target_device" = "Target Device";
 "target_device_val" = "iPhone 11 Optimized";
 "connected_status" = "Connected! (HTTP %d, %dms)";

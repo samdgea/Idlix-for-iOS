@@ -18,7 +18,7 @@ public struct SubtitleOverlayView: View {
         GeometryReader { geo in
             let app = appearanceStore.appearance
             let positioned = CueRepositioner.reposition(cues: activeCues, appearance: app)
-            let fontSize = max(12, geo.size.height * app.subtitleSize.fraction)
+            let fontSize = app.subtitleSize.fontSize(for: geo.size)
 
             ZStack {
                 ForEach(positioned) { item in

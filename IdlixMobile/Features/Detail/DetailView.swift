@@ -97,9 +97,7 @@ public struct DetailView: View {
                         Button(action: {
                             Task {
                                 await viewModel.play()
-                                if viewModel.resolvedPlayback != nil {
-                                    isShowingPlayer = true
-                                }
+                                presentResolvedPlayerIfReady()
                             }
                         }) {
                             HStack {
@@ -135,9 +133,7 @@ public struct DetailView: View {
                                 Button(action: {
                                     Task {
                                         await viewModel.play()
-                                        if viewModel.resolvedPlayback != nil {
-                                            isShowingPlayer = true
-                                        }
+                                        presentResolvedPlayerIfReady()
                                     }
                                 }) {
                                     Image(systemName: "checkmark.circle.fill")
@@ -286,15 +282,16 @@ public struct DetailView: View {
                                 HStack(spacing: 12) {
                                     Button(action: {
                                         Task {
-                                            let sTitle = viewModel.seriesDetail?.title ?? ""
                                             await viewModel.play(
                                                 targetType: "episode",
                                                 targetId: ep.id,
-                                                targetTitle: "\(sTitle) - S\(viewModel.selectedSeasonNumber)E\(ep.episodeNumber): \(ep.title)"
+                                                targetTitle: DetailViewModel.formatEpisodeDisplayTitle(
+                                                    seriesTitle: viewModel.seriesDetail?.title,
+                                                    episodeNumber: ep.episodeNumber,
+                                                    episodeTitle: ep.title
+                                                )
                                             )
-                                            if viewModel.resolvedPlayback != nil {
-                                                isShowingPlayer = true
-                                            }
+                                            presentResolvedPlayerIfReady()
                                         }
                                     }) {
                                         HStack(spacing: 12) {
@@ -365,15 +362,16 @@ public struct DetailView: View {
                                     if let dl = epDownload, dl.isPlayableOffline {
                                         Button(action: {
                                             Task {
-                                                let sTitle = viewModel.seriesDetail?.title ?? ""
                                                 await viewModel.play(
                                                     targetType: "episode",
                                                     targetId: ep.id,
-                                                    targetTitle: "\(sTitle) - S\(viewModel.selectedSeasonNumber)E\(ep.episodeNumber): \(ep.title)"
+                                                    targetTitle: DetailViewModel.formatEpisodeDisplayTitle(
+                                                        seriesTitle: viewModel.seriesDetail?.title,
+                                                        episodeNumber: ep.episodeNumber,
+                                                        episodeTitle: ep.title
+                                                    )
                                                 )
-                                                if viewModel.resolvedPlayback != nil {
-                                                    isShowingPlayer = true
-                                                }
+                                                presentResolvedPlayerIfReady()
                                             }
                                         }) {
                                             Image(systemName: "checkmark.circle.fill")
@@ -450,19 +448,21 @@ public struct DetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(viewModel.isResolvingStream ? .hidden : .visible, for: .navigationBar)
         .overlay {
-            if viewModel.isResolvingStream {
-                SecureStreamLoadingView(
-                    title: viewModel.resolvingTitle,
-                    backdropUrl: viewModel.movieDetail?.backdropUrl ?? viewModel.seriesDetail?.backdropUrl ?? viewModel.movieDetail?.posterUrl ?? viewModel.seriesDetail?.posterUrl,
-                    phase: viewModel.streamPhase,
-                    onCancel: {
-                        viewModel.cancelResolving()
-                    }
-                )
-                .transition(.opacity)
+            ZStack {
+                if viewModel.isResolvingStream {
+                    SecureStreamLoadingView(
+                        title: viewModel.resolvingTitle,
+                        backdropUrl: viewModel.movieDetail?.backdropUrl ?? viewModel.seriesDetail?.backdropUrl ?? viewModel.movieDetail?.posterUrl ?? viewModel.seriesDetail?.posterUrl,
+                        phase: viewModel.streamPhase,
+                        onCancel: {
+                            viewModel.cancelResolving()
+                        }
+                    )
+                    .transition(.opacity)
+                }
             }
+            .animation(.easeInOut(duration: 0.2), value: viewModel.isResolvingStream)
         }
-        .animation(.easeInOut(duration: 0.2), value: viewModel.isResolvingStream)
         .sheet(
             item: $viewModel.verificationChallenge,
             onDismiss: {
@@ -489,6 +489,7 @@ public struct DetailView: View {
                     resolvedOrigin: playback.resolvedOrigin,
                     onDismiss: {
                         isShowingPlayer = false
+                        viewModel.clearResolvingOverlay()
                     }
                 )
             }
@@ -497,8 +498,21 @@ public struct DetailView: View {
             await viewModel.loadDetail()
         }
         .onDisappear {
-            if viewModel.isResolvingStream {
+            if viewModel.isResolvingStream && viewModel.resolvedPlayback == nil {
                 viewModel.cancelResolving()
+            }
+        }
+    }
+
+    private func presentResolvedPlayerIfReady() {
+        guard viewModel.resolvedPlayback != nil else { return }
+        isShowingPlayer = true
+        if viewModel.isResolvingStream {
+            Task {
+                try? await Task.sleep(nanoseconds: 400_000_000)
+                await MainActor.run {
+                    viewModel.clearResolvingOverlay()
+                }
             }
         }
     }

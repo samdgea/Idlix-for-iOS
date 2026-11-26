@@ -27,7 +27,20 @@ public final class DetailViewModel: ObservableObject {
     private let repository = IdlixRepository.shared
     private var resolveTask: Task<ResolvedPlayback, Error>?
     private var verificationContinuation: CheckedContinuation<String?, Never>?
+    private var lastVerificationDismissedAt: Date?
     private var maxObservedCountdown: Int = 15
+
+    public static func formatEpisodeDisplayTitle(
+        seriesTitle: String?,
+        episodeNumber: Int,
+        episodeTitle: String
+    ) -> String {
+        let epBadge = L10n.episodeBadge(episodeNumber)
+        let trimmedEpTitle = episodeTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+        let epPart = trimmedEpTitle.isEmpty ? epBadge : "\(epBadge). \(trimmedEpTitle)"
+        let trimmedSeries = seriesTitle?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return trimmedSeries.isEmpty ? epPart : "\(epPart) (\(trimmedSeries))"
+    }
 
     public init(slug: String, contentType: String) {
         self.slug = slug
@@ -55,12 +68,6 @@ public final class DetailViewModel: ObservableObject {
                 if let firstEp = self.episodes.first {
                     self.activeContentId = firstEp.id
                 }
-                repository.prewarmStream(
-                    contentType: "tv_series",
-                    contentId: slug,
-                    contentTitle: series.title,
-                    userId: AuthSessionStore.shared.currentUserId
-                )
             } else {
                 errorMessage = "Gagal memuat detail serial"
             }
@@ -94,6 +101,9 @@ public final class DetailViewModel: ObservableObject {
     }
 
     public func completeVerification(token: String?) {
+        if verificationChallenge != nil {
+            lastVerificationDismissedAt = Date()
+        }
         verificationChallenge = nil
         if let continuation = verificationContinuation {
             verificationContinuation = nil
@@ -101,6 +111,16 @@ public final class DetailViewModel: ObservableObject {
         }
         if token != nil && isResolvingStream {
             streamPhase = .claiming
+        }
+    }
+
+    public func clearResolvingOverlay() {
+        var tx = Transaction()
+        tx.disablesAnimations = true
+        withTransaction(tx) {
+            isResolvingStream = false
+            countdownSeconds = nil
+            streamPhase = .connecting
         }
     }
 
@@ -141,8 +161,11 @@ public final class DetailViewModel: ObservableObject {
         } else if isSeries, let firstEp = episodes.first {
             type = "episode"
             id = firstEp.id
-            let sTitle = seriesDetail?.title ?? "Series"
-            title = targetTitle ?? "\(sTitle) - S\(selectedSeasonNumber)E\(firstEp.episodeNumber): \(firstEp.title)"
+            title = targetTitle ?? Self.formatEpisodeDisplayTitle(
+                seriesTitle: seriesDetail?.title,
+                episodeNumber: firstEp.episodeNumber,
+                episodeTitle: firstEp.title
+            )
         } else {
             type = isSeries ? "tv_series" : "movie"
             id = movieDetail?.id ?? slug
@@ -208,10 +231,20 @@ public final class DetailViewModel: ObservableObject {
         do {
             let playback = try await task.value
             self.resolveTask = nil
+
+            // If Turnstile verification sheet was just dismissed, let UIKit finish its
+            // dismissal transition before presenting fullScreenCover to prevent modal bounce.
+            if let dismissedAt = self.lastVerificationDismissedAt {
+                let elapsed = Date().timeIntervalSince(dismissedAt)
+                if elapsed < 0.40 {
+                    let waitNs = UInt64((0.40 - elapsed) * 1_000_000_000)
+                    try? await Task.sleep(nanoseconds: waitNs)
+                }
+                self.lastVerificationDismissedAt = nil
+            }
+
             self.resolvedPlayback = playback
-            self.isResolvingStream = false
             self.countdownSeconds = nil
-            self.streamPhase = .connecting
         } catch is CancellationError {
             self.resolveTask = nil
             self.isResolvingStream = false

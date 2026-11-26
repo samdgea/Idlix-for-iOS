@@ -88,4 +88,21 @@ final class PlayerAppearanceStoreTests: XCTestCase {
         store.resetAll()
         XCTAssertEqual(store.appearance, PlayerAppearance())
     }
+
+    func testSubtitleFontSizeConsistentAcrossPortraitAndLandscape() {
+        let portrait = CGSize(width: 393, height: 852)
+        let landscape = CGSize(width: 852, height: 393)
+
+        for size in SubtitleSize.allCases {
+            XCTAssertEqual(
+                size.fontSize(for: portrait),
+                size.fontSize(for: landscape),
+                accuracy: 0.001,
+                "Subtitle size \(size.rawValue) must not blow up in portrait orientation"
+            )
+        }
+
+        XCTAssertLessThan(SubtitleSize.small.fontSize(for: portrait), 18)
+        XCTAssertLessThan(SubtitleSize.medium.fontSize(for: portrait), 23)
+    }
 }

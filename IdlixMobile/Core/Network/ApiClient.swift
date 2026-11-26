@@ -361,6 +361,20 @@ public final class ApiClient: @unchecked Sendable {
         return (data, httpResponse)
     }
 
+    public func refreshAuthSessionIfNeeded(forOrigin origin: String? = nil) async -> Bool {
+        let targetOrigin = origin ?? getOrigin()
+        guard let originUrl = URL(string: targetOrigin) else { return false }
+        let isAuthed = await MainActor.run { sessionStore.isAuthenticated }
+        guard isAuthed || cookieStore.hasAuthCookies(for: originUrl) else { return false }
+        return await refreshCoordinator.refreshIfNeeded(
+            client: self,
+            origin: targetOrigin,
+            cookieStore: cookieStore,
+            sessionStore: sessionStore,
+            onTerminalInvalidated: onTerminalAuthInvalidated
+        )
+    }
+
     private func shouldAttemptAutoRefresh(for url: URL) async -> Bool {
         let path = url.path.lowercased()
         if path.hasPrefix("/api/auth/login") ||

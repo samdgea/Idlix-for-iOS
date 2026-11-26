@@ -104,6 +104,9 @@ public final class LocalHlsServer: @unchecked Sendable {
                         self.isReady = true
                     }
                     sema.signal()
+                case .waiting(let err):
+                    print("[LocalHlsServer] listener waiting: \(err)")
+                    self.isReady = false
                 case .failed(let err):
                     print("[LocalHlsServer] listener failed: \(err)")
                     self.isReady = false
@@ -128,6 +131,12 @@ public final class LocalHlsServer: @unchecked Sendable {
             print("[LocalHlsServer] failed to create listener: \(error)")
             return 0
         }
+    }
+
+    @discardableResult
+    public func restart() -> UInt16 {
+        stop()
+        return start()
     }
 
     public func stop() {

@@ -3,6 +3,8 @@ import SwiftUI
 @main
 struct IdlixMobileApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var didEnterBackground = false
 
     init() {
         // Configure dark navigation bar and tab bar appearance
@@ -33,6 +35,23 @@ struct IdlixMobileApp: App {
                 .preferredColorScheme(.dark)
                 .task {
                     await AuthRepository.shared.bootstrapSession()
+                }
+                .onChange(of: scenePhase) { _, newPhase in
+                    switch newPhase {
+                    case .background:
+                        didEnterBackground = true
+                    case .active:
+                        if didEnterBackground {
+                            didEnterBackground = false
+                            _ = LocalHlsServer.shared.restart()
+                            Task {
+                                await PlaybackResolutionCache.shared.pruneExpired()
+                                await AuthRepository.shared.refreshSessionIfNeededOnForeground()
+                            }
+                        }
+                    default:
+                        break
+                    }
                 }
         }
     }

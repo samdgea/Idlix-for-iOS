@@ -80,7 +80,7 @@ public struct PlayerView: View {
 
                     HStack(spacing: 16) {
                         Button {
-                            viewModel.setupPlayer()
+                            viewModel.setupPlayer(forceRestartProxy: true)
                         } label: {
                             HStack(spacing: 6) {
                                 Image(systemName: "arrow.clockwise")

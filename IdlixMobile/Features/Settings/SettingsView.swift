@@ -1,6 +1,7 @@
 import SwiftUI
 
 public struct SettingsView: View {
+    @Environment(\.openURL) private var openURL
     @ObservedObject private var authStore = AuthSessionStore.shared
     @ObservedObject private var subdlStore = SubdlSettingsStore.shared
 
@@ -267,19 +268,68 @@ public struct SettingsView: View {
                 HStack {
                     Text(L10n.appVersion)
                     Spacer()
-                    Text("1.0.0 (iOS 26 Native)")
+                    Text(appVersionText)
                         .foregroundColor(.secondary)
                 }
+
                 HStack {
-                    Text(L10n.targetDevice)
+                    Text(L10n.madeBy)
                     Spacer()
-                    Text(L10n.targetDeviceVal)
+                    Text("Abdilah Sammi")
                         .foregroundColor(.secondary)
+                }
+
+                Button {
+                    if let url = URL(string: "https://www.threads.com/@everydaysammmy") {
+                        openURL(url)
+                    }
+                } label: {
+                    HStack(spacing: 10) {
+                        ThreadsLogoBadge()
+                        Text("Threads")
+                            .foregroundColor(.primary)
+                        Spacer()
+                        Text("@everydaysammmy")
+                            .foregroundColor(.secondary)
+                        Image(systemName: "arrow.up.right")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundColor(.secondary.opacity(0.75))
+                    }
+                }
+
+                Button {
+                    if let url = URL(string: "https://www.instagram.com/everydaysammmy/") {
+                        openURL(url)
+                    }
+                } label: {
+                    HStack(spacing: 10) {
+                        InstagramLogoBadge()
+                        Text("Instagram")
+                            .foregroundColor(.primary)
+                        Spacer()
+                        Text("@everydaysammmy")
+                            .foregroundColor(.secondary)
+                        Image(systemName: "arrow.up.right")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundColor(.secondary.opacity(0.75))
+                    }
                 }
             }
         }
         .navigationTitle(L10n.settingsTitle)
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var appVersionText: String {
+        let shortVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
+        let buildNumber = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String
+        if let shortVersion, !shortVersion.isEmpty {
+            if let buildNumber, !buildNumber.isEmpty {
+                return "\(shortVersion) (\(buildNumber))"
+            }
+            return shortVersion
+        }
+        return "1.0.0"
     }
 
     @ViewBuilder
@@ -335,5 +385,60 @@ public struct SettingsView: View {
                 }
             }
         }
+    }
+}
+
+private struct ThreadsLogoBadge: View {
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                .fill(Color.black)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .stroke(Color.white.opacity(0.22), lineWidth: 0.8)
+                )
+
+            Text("@")
+                .font(.system(size: 14, weight: .bold, design: .rounded))
+                .foregroundColor(.white)
+                .offset(y: -0.5)
+        }
+        .frame(width: 24, height: 24)
+    }
+}
+
+private struct InstagramLogoBadge: View {
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                .fill(
+                    LinearGradient(
+                        colors: [
+                            Color(red: 0.99, green: 0.75, blue: 0.25),
+                            Color(red: 0.95, green: 0.25, blue: 0.35),
+                            Color(red: 0.65, green: 0.18, blue: 0.78)
+                        ],
+                        startPoint: .bottomLeading,
+                        endPoint: .topTrailing
+                    )
+                )
+
+            // Minimalist Instagram camera outline
+            ZStack {
+                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                    .stroke(Color.white, lineWidth: 1.5)
+                    .frame(width: 14, height: 14)
+
+                Circle()
+                    .stroke(Color.white, lineWidth: 1.5)
+                    .frame(width: 6.5, height: 6.5)
+
+                Circle()
+                    .fill(Color.white)
+                    .frame(width: 1.8, height: 1.8)
+                    .offset(x: 4.2, y: -4.2)
+            }
+        }
+        .frame(width: 24, height: 24)
     }
 }

@@ -53,10 +53,14 @@ public final class PlayerViewModel: ObservableObject {
         self.resolvedOrigin = resolvedOrigin
     }
 
-    public func setupPlayer() {
+    public func setupPlayer(forceRestartProxy: Bool = false) {
         cleanup()
         playbackError = nil
         isBuffering = true
+
+        if forceRestartProxy {
+            _ = LocalHlsServer.shared.restart()
+        }
 
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback, options: [])
         try? AVAudioSession.sharedInstance().setActive(true)
@@ -109,13 +113,17 @@ public final class PlayerViewModel: ObservableObject {
                     self.isBuffering = false
                 case .failed:
                     self.isBuffering = false
-                    var errMsg = currentItem.error?.localizedDescription ?? "Gagal memuat video"
+                    let errMsg = currentItem.error?.localizedDescription ?? "Gagal memuat video"
                     if let errorLog = currentItem.errorLog()?.events.last,
                        let comment = errorLog.errorComment, !comment.isEmpty {
                         print("[PlayerViewModel] AVPlayer errorLog: domain=\(errorLog.errorDomain) code=\(errorLog.errorStatusCode) comment=\(comment)")
                     }
                     print("[PlayerViewModel] item playback failed: \(errMsg)")
                     self.playbackError = errMsg
+                    let failedContentId = self.contentId
+                    Task {
+                        await PlaybackResolutionCache.shared.invalidate(contentId: failedContentId)
+                    }
                 default:
                     break
                 }

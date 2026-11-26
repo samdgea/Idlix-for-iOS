@@ -358,7 +358,15 @@ public final class SubdlClient: @unchecked Sendable {
     }
 
     public static func cleanFilmTitle(_ title: String) -> String {
-        var clean = title
+        var clean = title.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        // Extract series name from formatted episode titles like "Ep 3. Eleven Minutes (High Potential)" or "E3. Eleven Minutes (High Potential)"
+        if let epRegex = try? NSRegularExpression(pattern: #"^(?:ep\.?|e)\s*\d+.*\(([^()]+)\)\s*$"#, options: .caseInsensitive),
+           let match = epRegex.firstMatch(in: clean, range: NSRange(clean.startIndex..., in: clean)),
+           let groupRange = Range(match.range(at: 1), in: clean) {
+            clean = String(clean[groupRange]).trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+
         let patterns = [
             #"\b(19\d\d|20\d\d)\b.*"#,
             #"\b(season\s*\d+|s\d+).*$"#,

@@ -323,4 +323,125 @@ final class Z3PlaybackContractTests: XCTestCase {
             XCTAssertTrue(error.localizedDescription.contains("2 menit"))
         }
     }
+
+    func testResolveStreamPreservesEpisodeDisplayTitleOverFilename() async throws {
+        let (repo, _) = makeTestRepository()
+
+        MockURLProtocol.requestHandler = { request in
+            let url = request.url!
+            if url.path.contains("/api/watch/play-info/episode/ep3") {
+                let body = """
+                {
+                  "kind": "gate",
+                  "gateToken": "eyJ2IjoyfQ.sig",
+                  "serverNow": 1000,
+                  "unlockAt": 1000
+                }
+                """.data(using: .utf8)!
+                return (HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)!, body)
+            }
+
+            if url.path.contains("/api/watch/session/claim") {
+                let body = """
+                {
+                  "kind": "pentos",
+                  "claim": "jwt-claim-ep3",
+                  "redeemUrl": "/api/watch/session/redeem",
+                  "title": "High.Potential.S02E03.1080p.WEB.h264-ETHEL[EZTVx.to].mkv",
+                  "durationSec": 2600,
+                  "videoId": "vid-ep3"
+                }
+                """.data(using: .utf8)!
+                return (HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)!, body)
+            }
+
+            if url.path.contains("/api/watch/session/redeem") {
+                let body = """
+                {
+                  "url": "https://cdn.example.com/ep3/master.m3u8",
+                  "subtitles": []
+                }
+                """.data(using: .utf8)!
+                return (HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)!, body)
+            }
+
+            return (HTTPURLResponse(url: url, statusCode: 404, httpVersion: nil, headerFields: nil)!, Data())
+        }
+
+        let displayTitle = "Ep 3. Eleven Minutes (High Potential)"
+        let resolved = try await repo.resolveStream(
+            contentType: "episode",
+            contentId: "ep3",
+            contentTitle: displayTitle
+        )
+
+        XCTAssertEqual(resolved.title, displayTitle)
+        XCTAssertEqual(SubdlClient.cleanFilmTitle(displayTitle), "High Potential")
+    }
+
+    func testResolveStreamRetriesOnceWithFreshGateOnStaleClaim403() async throws {
+        let (repo, _) = makeTestRepository()
+        var playInfoCalls = 0
+        var claimCalls = 0
+
+        MockURLProtocol.requestHandler = { request in
+            let url = request.url!
+            if url.path.contains("/api/watch/play-info/movie/m3") {
+                playInfoCalls += 1
+                let token = playInfoCalls == 1 ? "stale.token" : "fresh.token"
+                let body = """
+                {
+                  "kind": "gate",
+                  "gateToken": "\(token)",
+                  "serverNow": 1000,
+                  "unlockAt": 1000
+                }
+                """.data(using: .utf8)!
+                return (HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)!, body)
+            }
+
+            if url.path.contains("/api/watch/session/claim") {
+                claimCalls += 1
+                if claimCalls == 1 {
+                    let body = """
+                    { "error": "Invalid or expired gate token", "code": "GATE_TOKEN_EXPIRED" }
+                    """.data(using: .utf8)!
+                    return (HTTPURLResponse(url: url, statusCode: 403, httpVersion: nil, headerFields: nil)!, body)
+                }
+                let body = """
+                {
+                  "kind": "pentos",
+                  "claim": "jwt-claim-fresh",
+                  "redeemUrl": "/api/watch/session/redeem",
+                  "title": "Movie 3",
+                  "durationSec": 5000,
+                  "videoId": "vid-m3"
+                }
+                """.data(using: .utf8)!
+                return (HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)!, body)
+            }
+
+            if url.path.contains("/api/watch/session/redeem") {
+                let body = """
+                {
+                  "url": "https://cdn.example.com/m3/master.m3u8",
+                  "subtitles": []
+                }
+                """.data(using: .utf8)!
+                return (HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)!, body)
+            }
+
+            return (HTTPURLResponse(url: url, statusCode: 404, httpVersion: nil, headerFields: nil)!, Data())
+        }
+
+        let resolved = try await repo.resolveStream(
+            contentType: "movie",
+            contentId: "m3",
+            contentTitle: "Movie 3"
+        )
+
+        XCTAssertEqual(playInfoCalls, 2, "Must request a fresh gate token when claim fails with stale 403")
+        XCTAssertEqual(claimCalls, 2)
+        XCTAssertEqual(resolved.hlsMasterUrl, "https://cdn.example.com/m3/master.m3u8")
+    }
 }

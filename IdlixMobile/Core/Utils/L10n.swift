@@ -172,6 +172,7 @@ public enum L10n {
     public static var cacheCleared: String { tr("cache_cleared") }
     public static var aboutHeader: String { tr("about_header") }
     public static var appVersion: String { tr("app_version") }
+    public static var madeBy: String { tr("made_by") }
     public static var targetDevice: String { tr("target_device") }
     public static var targetDeviceVal: String { tr("target_device_val") }
     public static func connectedStatus<A: BinaryInteger, B: BinaryInteger>(_ code: A, _ ms: B) -> String {

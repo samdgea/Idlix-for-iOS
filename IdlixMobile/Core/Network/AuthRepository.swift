@@ -3,6 +3,7 @@ import Foundation
 private actor BootstrapGuard {
     private var inFlightTask: Task<Void, Never>?
     private var hasCompletedOnce = false
+    private var lastCompletedAt: Date?
 
     func runOnce(force: Bool = false, _ work: @escaping @Sendable () async -> Void) async {
         if hasCompletedOnce && !force {
@@ -19,6 +20,13 @@ private actor BootstrapGuard {
         await task.value
         inFlightTask = nil
         hasCompletedOnce = true
+        lastCompletedAt = Date()
+    }
+
+    func shouldRunForegroundRefresh(minInterval: TimeInterval) -> Bool {
+        guard inFlightTask == nil else { return false }
+        guard let lastCompletedAt else { return true }
+        return Date().timeIntervalSince(lastCompletedAt) >= minInterval
     }
 }
 
@@ -70,6 +78,14 @@ public final class AuthRepository: @unchecked Sendable {
                 // Network error / timeout: preserve cached user
             }
         }
+    }
+
+    // MARK: - Foreground Session Refresh
+    public func refreshSessionIfNeededOnForeground(minInterval: TimeInterval = 300) async {
+        guard await bootstrapGuard.shouldRunForegroundRefresh(minInterval: minInterval) else {
+            return
+        }
+        await bootstrapSession(force: true)
     }
 
     // MARK: - Login
