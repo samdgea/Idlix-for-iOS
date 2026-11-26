@@ -1,0 +1,214 @@
+/* 
+  Localizable.strings (English - Default)
+  IdlixMobile
+*/
+
+/* Navigation & Tabs */
+"tab_home" = "Home";
+"tab_movies" = "Movies";
+"tab_series" = "TV Series";
+"tab_search" = "Search";
+"tab_library" = "Library";
+
+/* Home Screen */
+"continue_watching" = "Continue Watching";
+"trending_now" = "Trending Now";
+"popular_movies" = "Popular Movies";
+"popular_series" = "Popular TV Series";
+"action_adventure" = "Action & Adventure";
+"animation_anime" = "Animation & Anime";
+"loading_movies" = "Loading movies...";
+"failed_load_movies" = "Failed to Load Movies";
+"check_connection_hint" = "Check your internet connection or open settings.";
+"try_again" = "Try Again";
+"settings" = "Settings";
+"play" = "Play";
+"detail" = "More Info";
+"remaining_minutes" = "%d min left";
+
+/* Movies Screen */
+"movies" = "Movies";
+"sort_popular" = "Popular";
+"sort_latest" = "Latest";
+"sort_top_rated" = "Top Rated";
+"genre_all" = "All";
+"no_movies_found" = "No movies found";
+
+/* Series Screen */
+"series" = "TV Series";
+"no_series_found" = "No TV series found";
+
+/* Search Screen */
+"search" = "Search";
+"search_placeholder" = "Search movies, TV shows, cast...";
+"search_hint" = "Discover your favorite movies and series";
+"no_results_for" = "No results found for '%@'";
+"badge_film" = "MOVIE";
+"badge_series" = "SERIES";
+
+/* Detail Screen */
+"loading" = "Loading...";
+"watch_now" = "Watch Now";
+"opening_session" = "Opening Session (%ds)...";
+"processing" = "Processing...";
+"download" = "Download";
+"downloading" = "Downloading...";
+"downloaded" = "Downloaded";
+"download_queued_notice" = "Added to download queue";
+"overview" = "Overview";
+"episodes" = "Episodes";
+"seasons" = "Seasons";
+"season_number" = "Season %d";
+"episode_badge" = "Ep %d";
+"cast" = "Cast";
+"similar_recommendations" = "Similar Recommendations";
+"failed_load_detail" = "Failed to load details";
+
+/* Subtitles & Audio */
+"audio_and_subtitles" = "Audio & Subtitles";
+"subtitle_tracks" = "Subtitle Tracks";
+"subtitles_off" = "Subtitles Off";
+"default_subtitle" = "Default (IDLIX)";
+"subdl_subtitles" = "Subtitles from SubDL";
+"searching_subdl" = "Searching SubDL...";
+"no_subdl_found" = "No subtitles found on SubDL";
+"search_subdl_manual" = "Manual Subtitle Search";
+"done" = "Done";
+"close" = "Close";
+
+/* Player */
+"skip_intro" = "Skip Intro";
+"next_episode" = "Next Episode";
+"play_next_episode" = "Play Next";
+"next_episode_in" = "Auto-playing in %ds";
+"forward_10s" = "Forward 10s";
+"rewind_10s" = "Rewind 10s";
+"failed_to_play" = "Failed to play video";
+"speed" = "Speed";
+
+/* Library Screen */
+"my_library" = "My Library";
+"watch_history" = "Watch History";
+"offline_downloads" = "Offline Downloads";
+"no_history_title" = "No Watch History";
+"no_history_desc" = "Movies and TV shows you start watching will automatically appear here.";
+"no_download_title" = "No Offline Downloads Yet";
+"no_download_desc" = "Download movies or episodes to watch offline without an internet connection.";
+"clear_all" = "Clear All";
+"history_completed" = "• Completed";
+"history_remaining" = "• %d min left";
+"download_progress_format" = "Downloading %d/%d segments (%d%%)";
+"download_preparing" = "Preparing files...";
+"download_failed_format" = "Failed: %@";
+"download_paused" = "Paused";
+"delete" = "Delete";
+
+/* Settings Screen */
+"settings_title" = "Settings";
+"server_backend_header" = "Backend API Server";
+"server_backend_footer" = "Direct streaming provider IDLIX API endpoint URL.";
+"server_url" = "Server URL";
+"test" = "Test";
+"testing" = "Testing...";
+"save_url" = "Save URL";
+"reset_default" = "Reset to Default";
+"network_doh_header" = "DNS-over-HTTPS (DoH)";
+"network_doh_footer" = "Bypass ISP DNS restrictions and enhance streaming connection reliability.";
+"dns_google" = "Google DNS (Recommended)";
+"dns_cloudflare" = "Cloudflare DNS";
+"dns_adguard" = "AdGuard DNS";
+"dns_system" = "System Default (DoH Off)";
+"device_identity_header" = "Device Identity";
+"device_session_id" = "Device Session ID";
+"subtitle_appearance_header" = "Player & Subtitle Appearance";
+"adjust_subtitle_position" = "Adjust Subtitle Position (Interactive)";
+"subtitle_text_size" = "Subtitle Text Size";
+"size_small" = "Small";
+"size_medium" = "Medium";
+"size_large" = "Large";
+"size_extra_large" = "Extra Large";
+"subtitle_text_color" = "Text Color";
+"subtitle_box_bg" = "Box Background";
+"box_transparent" = "Transparent";
+"box_black_50" = "Black 50%";
+"box_black_75" = "Black 75%";
+"box_black_solid" = "Black Solid";
+"storage_cache_header" = "Storage & Cache";
+"clear_cache" = "Clear Image & DNS Cache";
+"cache_cleared" = "Cache Cleared!";
+"about_header" = "About";
+"app_version" = "App Version";
+"target_device" = "Target Device";
+"target_device_val" = "iPhone 11 Optimized";
+"connected_status" = "Connected! (HTTP %d, %dms)";
+"failed_status" = "Connection failed: %@";
+
+/* Subtitle Position Editor */
+"position_editor_title" = "Adjust Subtitle Position";
+"preview_area" = "Video Preview Area (16:9)";
+"preview_sample_text" = "This is an example subtitle line.\nDrag to adjust position.";
+"editor_instructions" = "Drag the subtitle box above to your desired position on video.";
+"reset_position" = "Reset Position";
+"save_and_done" = "Save & Done";
+"back" = "Back";
+"save" = "Save";
+"cancel" = "Cancel";
+"center_position" = "Center";
+"discard_changes_title" = "Discard Changes?";
+"discard_changes_message" = "You have unsaved subtitle position adjustments.";
+"discard" = "Discard";
+"continue_editing" = "Continue Editing";
+
+/* Player Customization */
+"player_background_color" = "Player Background Color";
+"custom_color" = "Custom Color";
+"custom_color_with_opacity" = "Custom Color & Opacity";
+"recent_custom_colors" = "Recent Custom Colors";
+"subtitle_position" = "Subtitle Position";
+"adjust_subtitle_position_in_video" = "Adjust Position on Video";
+"reset_appearance_default" = "Reset Appearance to Default";
+"subtitle_tab_tracks" = "Tracks";
+"subtitle_tab_appearance" = "Appearance";
+
+/* IDLIX Account & Auth */
+"account_title" = "IDLIX Account";
+"account_section_header" = "IDLIX Account";
+"account_sign_in_header" = "Sign In to IDLIX";
+"account_guest_mode" = "Guest Mode (Max 720p)";
+"account_guest_subtitle" = "Sign in to unlock 1080p streaming & higher watch limits.";
+"account_signed_in_as" = "Signed in as %@";
+"account_benefit_1080p" = "Watch up to 1080p Full HD";
+"account_benefit_limits" = "Higher watch limits without guest verification";
+"account_identifier_label" = "Email or Username";
+"account_identifier_placeholder" = "you@example.com or username";
+"account_password_label" = "Password";
+"account_password_placeholder" = "Enter password";
+"account_sign_in" = "Sign In";
+"account_manage" = "Manage Account";
+"account_sign_in_quick_action" = "Sign In to IDLIX Account";
+"account_refresh" = "Refresh Account";
+"account_sign_out" = "Sign Out";
+"account_sign_out_all" = "Sign Out All";
+"account_active_sessions" = "Active Sessions";
+"account_no_active_sessions" = "No active sessions found.";
+"account_current_device" = "Current Device";
+"account_revoke" = "Revoke";
+"account_sign_out_others" = "Sign Out Other Devices";
+"account_device_limit_title" = "Active Session Limit Reached";
+"account_device_limit_message" = "This account already has %d active sessions (limit %d). Continue to replace the oldest session?";
+"account_replace_session" = "Replace Oldest Session";
+
+/* SubDL BYOK & Search */
+"subdl_search_button" = "Search";
+"subdl_search_placeholder" = "Movie or series title";
+"subdl_section_header" = "SubDL Subtitle (3rd Party)";
+"subdl_section_footer" = "Use the built-in default API key or bring your own free API key from subdl.com for automatic fallback and manual subtitle search.";
+"subdl_key_mode" = "API Key Source";
+"subdl_mode_default" = "Default (Built-in)";
+"subdl_mode_custom" = "Custom (BYOK)";
+"subdl_default_key_active" = "Using built-in default key (%@)";
+"subdl_custom_key_label" = "Custom SubDL API Key";
+"subdl_custom_key_placeholder" = "Paste your SubDL API key";
+"subdl_save_key" = "Save Key";
+"subdl_reset_key" = "Use Default";
+"subdl_key_saved" = "Custom SubDL API key saved";

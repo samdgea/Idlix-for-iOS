@@ -1,0 +1,214 @@
+/* 
+  Localizable.strings (Indonesian)
+  IdlixMobile
+*/
+
+/* Navigasi & Tab */
+"tab_home" = "Beranda";
+"tab_movies" = "Film";
+"tab_series" = "Serial";
+"tab_search" = "Cari";
+"tab_library" = "Koleksi";
+
+/* Layar Beranda */
+"continue_watching" = "Lanjutkan Menonton";
+"trending_now" = "Film Trending";
+"popular_movies" = "Film Populer";
+"popular_series" = "Serial TV Pilihan";
+"action_adventure" = "Aksi & Petualangan";
+"animation_anime" = "Animasi & Anime";
+"loading_movies" = "Memuat film...";
+"failed_load_movies" = "Gagal Memuat Film";
+"check_connection_hint" = "Periksa koneksi internet atau buka pengaturan.";
+"try_again" = "Coba Lagi";
+"settings" = "Pengaturan";
+"play" = "Putar";
+"detail" = "Detail";
+"remaining_minutes" = "Sisa %d mnt";
+
+/* Layar Film */
+"movies" = "Film";
+"sort_popular" = "Populer";
+"sort_latest" = "Terbaru";
+"sort_top_rated" = "Rating Tertinggi";
+"genre_all" = "Semua";
+"no_movies_found" = "Tidak ada film yang ditemukan";
+
+/* Layar Serial */
+"series" = "Serial TV";
+"no_series_found" = "Tidak ada serial yang ditemukan";
+
+/* Layar Pencarian */
+"search" = "Pencarian";
+"search_placeholder" = "Cari film, serial, aktor...";
+"search_hint" = "Temukan film dan serial favorit Anda";
+"no_results_for" = "Tidak ada hasil untuk '%@'";
+"badge_film" = "FILM";
+"badge_series" = "SERI";
+
+/* Layar Detail */
+"loading" = "Memuat...";
+"watch_now" = "Tonton Sekarang";
+"opening_session" = "Buka Sesi (%ds)...";
+"processing" = "Memproses...";
+"download" = "Unduh";
+"downloading" = "Mengunduh...";
+"downloaded" = "Terunduh";
+"download_queued_notice" = "Ditambahkan ke antrean unduhan";
+"overview" = "Sinopsis";
+"episodes" = "Episode";
+"seasons" = "Musim";
+"season_number" = "Musim %d";
+"episode_badge" = "E%d";
+"cast" = "Pemeran";
+"similar_recommendations" = "Rekomendasi Serupa";
+"failed_load_detail" = "Gagal memuat detail";
+
+/* Subtitle & Audio */
+"audio_and_subtitles" = "Audio & Subtitle";
+"subtitle_tracks" = "Trek Subtitle";
+"subtitles_off" = "Matikan Subtitle";
+"default_subtitle" = "Bawaan (IDLIX)";
+"subdl_subtitles" = "Pilihan Subtitle dari SubDL";
+"searching_subdl" = "Mencari di SubDL...";
+"no_subdl_found" = "Tidak ditemukan subtitle di SubDL";
+"search_subdl_manual" = "Cari Subtitle Manual";
+"done" = "Selesai";
+"close" = "Tutup";
+
+/* Pemutar Video */
+"skip_intro" = "Lewati Intro";
+"next_episode" = "Episode Selanjutnya";
+"play_next_episode" = "Putar Sekarang";
+"next_episode_in" = "Putar otomatis dalam %ds";
+"forward_10s" = "Maju 10d";
+"rewind_10s" = "Mundur 10d";
+"failed_to_play" = "Gagal memuat video";
+"speed" = "Kecepatan";
+
+/* Layar Koleksi */
+"my_library" = "Koleksi Saya";
+"watch_history" = "Riwayat Nonton";
+"offline_downloads" = "Unduhan Offline";
+"no_history_title" = "Belum Ada Riwayat";
+"no_history_desc" = "Film dan serial yang Anda tonton akan tersimpan di sini.";
+"no_download_title" = "Belum Ada Unduhan";
+"no_download_desc" = "Unduh film atau episode untuk ditonton secara offline tanpa kuota.";
+"clear_all" = "Hapus Semua";
+"history_completed" = "• Selesai";
+"history_remaining" = "• Sisa %d mnt";
+"download_progress_format" = "Mengunduh %d/%d segmen (%d%%)";
+"download_preparing" = "Menyiapkan berkas...";
+"download_failed_format" = "Gagal: %@";
+"download_paused" = "Dijeda";
+"delete" = "Hapus";
+
+/* Layar Pengaturan */
+"settings_title" = "Pengaturan";
+"server_backend_header" = "Server Backend URL";
+"server_backend_footer" = "URL endpoint langsung ke streaming provider IDLIX.";
+"server_url" = "URL Server";
+"test" = "Uji";
+"testing" = "Menguji...";
+"save_url" = "Simpan URL";
+"reset_default" = "Reset ke Default";
+"network_doh_header" = "Jaringan & DNS Bypass";
+"network_doh_footer" = "DNS over HTTPS (DoH) membantu membuka blokir ISP lokal (TrustPositif / Internet Sehat).";
+"dns_google" = "Google DNS (Direkomendasikan)";
+"dns_cloudflare" = "Cloudflare DNS";
+"dns_adguard" = "AdGuard DNS";
+"dns_system" = "Bawaan Sistem (DoH Mati)";
+"device_identity_header" = "Identitas Perangkat";
+"device_session_id" = "Device Session ID";
+"subtitle_appearance_header" = "Tampilan Subtitle";
+"adjust_subtitle_position" = "Atur Posisi Subtitle (Interaktif)";
+"subtitle_text_size" = "Ukuran Teks Subtitle";
+"size_small" = "Kecil";
+"size_medium" = "Sedang";
+"size_large" = "Besar";
+"size_extra_large" = "Sangat Besar";
+"subtitle_text_color" = "Warna Teks";
+"subtitle_box_bg" = "Latar Kotak";
+"box_transparent" = "Transparan";
+"box_black_50" = "Hitam 50%";
+"box_black_75" = "Hitam 75%";
+"box_black_solid" = "Hitam Solid";
+"storage_cache_header" = "Penyimpanan & Cache";
+"clear_cache" = "Bersihkan Cache Gambar & DNS";
+"cache_cleared" = "Cache Berhasil Dihapus!";
+"about_header" = "Tentang";
+"app_version" = "Versi Aplikasi";
+"target_device" = "Target Perangkat";
+"target_device_val" = "iPhone 11 Optimized";
+"connected_status" = "Terhubung! (HTTP %d, %dms)";
+"failed_status" = "Gagal terhubung: %@";
+
+/* Pengatur Posisi Subtitle */
+"position_editor_title" = "Atur Posisi Subtitle";
+"preview_area" = "Area Pratinjau Video (16:9)";
+"preview_sample_text" = "Ini adalah contoh tampilan teks subtitle.\nGeser untuk mengatur posisi.";
+"editor_instructions" = "Sentuh dan seret kotak subtitle di atas ke posisi yang diinginkan.";
+"reset_position" = "Reset Posisi";
+"save_and_done" = "Simpan & Selesai";
+"back" = "Kembali";
+"save" = "Simpan";
+"cancel" = "Batal";
+"center_position" = "Tengah";
+"discard_changes_title" = "Buang Perubahan?";
+"discard_changes_message" = "Anda memiliki penyesuaian posisi subtitle yang belum disimpan.";
+"discard" = "Buang";
+"continue_editing" = "Lanjut Edit";
+
+/* Kustomisasi Player */
+"player_background_color" = "Warna Background Player";
+"custom_color" = "Warna Kustom";
+"custom_color_with_opacity" = "Warna Kustom & Opasitas";
+"recent_custom_colors" = "Warna Kustom Terakhir";
+"subtitle_position" = "Posisi Subtitle";
+"adjust_subtitle_position_in_video" = "Atur Posisi di Video";
+"reset_appearance_default" = "Reset Tampilan ke Bawaan";
+"subtitle_tab_tracks" = "Trek";
+"subtitle_tab_appearance" = "Tampilan";
+
+/* Akun IDLIX & Autentikasi */
+"account_title" = "Akun IDLIX";
+"account_section_header" = "Akun IDLIX";
+"account_sign_in_header" = "Masuk ke Akun IDLIX";
+"account_guest_mode" = "Mode Tamu (Maks 720p)";
+"account_guest_subtitle" = "Masuk untuk menonton hingga 1080p & batas tontonan lebih tinggi.";
+"account_signed_in_as" = "Masuk sebagai %@";
+"account_benefit_1080p" = "Tonton hingga 1080p Full HD";
+"account_benefit_limits" = "Batas tontonan lebih tinggi tanpa verifikasi tamu";
+"account_identifier_label" = "Email atau Username";
+"account_identifier_placeholder" = "email@contoh.com atau username";
+"account_password_label" = "Password";
+"account_password_placeholder" = "Masukkan password";
+"account_sign_in" = "Masuk";
+"account_manage" = "Kelola Akun";
+"account_sign_in_quick_action" = "Masuk ke Akun IDLIX";
+"account_refresh" = "Segarkan Akun";
+"account_sign_out" = "Keluar";
+"account_sign_out_all" = "Keluar Semua Perangkat";
+"account_active_sessions" = "Sesi Aktif";
+"account_no_active_sessions" = "Tidak ada sesi aktif.";
+"account_current_device" = "Perangkat Ini";
+"account_revoke" = "Akhiri";
+"account_sign_out_others" = "Keluar dari Perangkat Lain";
+"account_device_limit_title" = "Batas Sesi Aktif Tercapai";
+"account_device_limit_message" = "Akun sudah memiliki %d sesi aktif (batas %d). Lanjutkan untuk mengganti sesi terlama?";
+"account_replace_session" = "Ganti Sesi Terlama";
+
+/* SubDL BYOK & Pencarian */
+"subdl_search_button" = "Cari";
+"subdl_search_placeholder" = "Judul film atau serial";
+"subdl_section_header" = "Subtitle SubDL (Pihak Ketiga)";
+"subdl_section_footer" = "Gunakan API key default bawaan atau masukkan API key SubDL milik sendiri (BYOK) dari subdl.com untuk fallback otomatis dan pencarian manual.";
+"subdl_key_mode" = "Sumber API Key";
+"subdl_mode_default" = "Default (Bawaan)";
+"subdl_mode_custom" = "Custom (BYOK)";
+"subdl_default_key_active" = "Menggunakan API key bawaan (%@)";
+"subdl_custom_key_label" = "API Key SubDL Custom";
+"subdl_custom_key_placeholder" = "Tempel API key SubDL Anda";
+"subdl_save_key" = "Simpan Key";
+"subdl_reset_key" = "Pakai Default";
+"subdl_key_saved" = "API key SubDL custom tersimpan";
