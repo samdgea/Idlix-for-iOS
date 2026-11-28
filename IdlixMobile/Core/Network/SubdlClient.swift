@@ -136,11 +136,16 @@ public struct SubdlSubtitle: Codable, Sendable {
 
     public var fullDownloadUrl: String {
         guard let url = url?.trimmingCharacters(in: .whitespacesAndNewlines), !url.isEmpty else { return "" }
+        let rawFull: String
         if url.hasPrefix("http://") || url.hasPrefix("https://") {
-            return url
+            rawFull = url
+        } else {
+            let normalized = url.hasPrefix("/") ? url : "/\(url)"
+            rawFull = "https://dl.subdl.com\(normalized)"
         }
-        let normalized = url.hasPrefix("/") ? url : "/\(url)"
-        return "https://dl.subdl.com\(normalized)"
+        // dl.subdl.com enforces a strict shared daily limit (HTTP 429) when `?api_key=` is attached,
+        // while direct zip downloads without `api_key` succeed with HTTP 200.
+        return SubdlClient.stripApiKey(from: rawFull)
     }
 
     public var displayTitle: String? {
@@ -355,6 +360,19 @@ public final class SubdlClient: @unchecked Sendable {
         items.append(URLQueryItem(name: "subs_per_page", value: String(max(1, limit))))
         components.queryItems = items
         return components.url
+    }
+
+    public static func stripApiKey(from urlString: String) -> String {
+        guard var components = URLComponents(string: urlString),
+              let host = components.host?.lowercased(),
+              host.contains("dl.subdl.com"),
+              let items = components.queryItems,
+              items.contains(where: { $0.name.lowercased() == "api_key" }) else {
+            return urlString
+        }
+        let filtered = items.filter { $0.name.lowercased() != "api_key" }
+        components.queryItems = filtered.isEmpty ? nil : filtered
+        return components.url?.absoluteString ?? urlString
     }
 
     public static func cleanFilmTitle(_ title: String) -> String {

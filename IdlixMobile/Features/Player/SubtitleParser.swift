@@ -38,7 +38,11 @@ public enum ZipSubtitleExtractor {
 
     public static func decodeSubtitleString(_ data: Data) -> String? {
         var text: String?
-        if let utf8 = String(data: data, encoding: .utf8) {
+        if data.count >= 2 && data[0] == 0xFF && data[1] == 0xFE {
+            text = String(data: data, encoding: .utf16LittleEndian)
+        } else if data.count >= 2 && data[0] == 0xFE && data[1] == 0xFF {
+            text = String(data: data, encoding: .utf16BigEndian)
+        } else if let utf8 = String(data: data, encoding: .utf8) {
             text = utf8
         } else if let cp1252 = String(data: data, encoding: .windowsCP1252) {
             text = cp1252
@@ -310,7 +314,34 @@ public enum SubtitleParser {
             i += 1
         }
 
+        if cues.isEmpty {
+            cues = parseAssSsa(lines: lines)
+        }
+
         return cues.sorted { $0.startTime < $1.startTime }
+    }
+
+    private static func parseAssSsa(lines: [String]) -> [SubtitleCue] {
+        var cues: [SubtitleCue] = []
+        for line in lines {
+            guard line.lowercased().hasPrefix("dialogue:") else { continue }
+            let payload = String(line.dropFirst("dialogue:".count)).trimmingCharacters(in: .whitespaces)
+            // Standard ASS/SSA format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
+            let fields = payload.split(separator: ",", maxSplits: 9, omittingEmptySubsequences: false)
+            guard fields.count >= 10 else { continue }
+
+            let startTime = parseTimestamp(String(fields[1]).trimmingCharacters(in: .whitespaces))
+            let endTime = parseTimestamp(String(fields[2]).trimmingCharacters(in: .whitespaces))
+            let rawText = String(fields[9])
+                .replacingOccurrences(of: "\\N", with: "\n")
+                .replacingOccurrences(of: "\\n", with: "\n")
+                .replacingOccurrences(of: "\\h", with: " ")
+            let cleaned = cleanText(rawText)
+            if !cleaned.isEmpty && endTime > startTime {
+                cues.append(SubtitleCue(startTime: startTime, endTime: endTime, text: cleaned, line: nil, lineType: nil, position: nil))
+            }
+        }
+        return cues
     }
 
     private static func parseCueSettings(_ tokens: [String]) -> (line: CGFloat?, lineType: SubtitleLineType?, position: CGFloat?) {

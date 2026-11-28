@@ -32,6 +32,7 @@ public final class PlayerViewModel: ObservableObject {
     private var timeControlStatusObserver: NSKeyValueObservation?
     private var pipActiveCancellable: AnyCancellable?
     private var bufferingDebounceTask: Task<Void, Never>?
+    private var subtitleLoadTask: Task<Void, Never>?
     private var cachedLegibleGroup: AVMediaSelectionGroup?
     private var cachedPipSubtitleOption: AVMediaSelectionOption?
     private var userPaused: Bool = false
@@ -329,6 +330,9 @@ public final class PlayerViewModel: ObservableObject {
     }
 
     public func loadSubtitle(_ sub: SubtitleTrack?) {
+        subtitleLoadTask?.cancel()
+        subtitleLoadTask = nil
+
         guard let sub = sub, !sub.path.isEmpty else {
             self.cues = []
             LocalHlsServer.shared.clearActivePipSubtitle()
@@ -338,33 +342,63 @@ public final class PlayerViewModel: ObservableObject {
             return
         }
 
-        Task {
+        subtitleLoadTask = Task {
             do {
                 let subData: Data
                 if sub.path.hasPrefix("http://") || sub.path.hasPrefix("https://") {
-                    guard let url = URL(string: sub.path) else { return }
-                    var request = URLRequest(url: url)
-                    request.setValue("Mozilla/5.0 (iPhone; Idlix-iOS)", forHTTPHeaderField: "User-Agent")
-                    let (data, _) = try await ApiClient.shared.session.data(for: request)
-                    subData = data
+                    subData = try await fetchRemoteSubtitleData(urlString: sub.path)
                 } else {
                     let cleanPath = sub.path.replacingOccurrences(of: "file://", with: "")
                     subData = try Data(contentsOf: URL(fileURLWithPath: cleanPath))
                 }
 
+                guard !Task.isCancelled else { return }
+
                 if let text = ZipSubtitleExtractor.extractSubtitleText(from: subData) {
                     let parsedCues = SubtitleParser.parse(content: text)
                     let vtt = SubtitleParser.formatAsWebVTT(cues: parsedCues)
+                    guard !Task.isCancelled else { return }
                     LocalHlsServer.shared.setActivePipSubtitle(vttContent: vtt)
                     await MainActor.run {
                         self.cues = parsedCues
                     }
                     await self.syncPipSubtitleSelection(isPipActive: PipManager.shared.isPipActive)
                 }
+            } catch is CancellationError {
+                // Superseded by newer subtitle selection
             } catch {
                 print("Failed to load subtitle: \(error)")
             }
         }
+    }
+
+    private func fetchRemoteSubtitleData(urlString: String) async throws -> Data {
+        let primaryUrlString = SubdlClient.stripApiKey(from: urlString)
+        guard let primaryUrl = URL(string: primaryUrlString) else {
+            throw URLError(.badURL)
+        }
+
+        var request = URLRequest(url: primaryUrl)
+        request.setValue("Mozilla/5.0 (iPhone; Idlix-iOS)", forHTTPHeaderField: "User-Agent")
+        let (data, response) = try await ApiClient.shared.session.data(for: request)
+
+        if let httpResp = response as? HTTPURLResponse, !(200...299).contains(httpResp.statusCode) {
+            if primaryUrlString != urlString, let originalUrl = URL(string: urlString) {
+                var fallbackReq = URLRequest(url: originalUrl)
+                fallbackReq.setValue("Mozilla/5.0 (iPhone; Idlix-iOS)", forHTTPHeaderField: "User-Agent")
+                let (fallbackData, fallbackResp) = try await ApiClient.shared.session.data(for: fallbackReq)
+                if let fbHttp = fallbackResp as? HTTPURLResponse, (200...299).contains(fbHttp.statusCode) {
+                    return fallbackData
+                }
+            }
+            throw NSError(
+                domain: "PlayerViewModel",
+                code: httpResp.statusCode,
+                userInfo: [NSLocalizedDescriptionKey: "Gagal mengunduh subtitle (HTTP \(httpResp.statusCode))"]
+            )
+        }
+
+        return data
     }
 
     private func loadAndSyncPipSubtitleSelection() async {
@@ -487,6 +521,8 @@ public final class PlayerViewModel: ObservableObject {
         pendingResumeTime = nil
         bufferingDebounceTask?.cancel()
         bufferingDebounceTask = nil
+        subtitleLoadTask?.cancel()
+        subtitleLoadTask = nil
         pipActiveCancellable?.cancel()
         pipActiveCancellable = nil
         PipManager.shared.onWillStartPip = nil
