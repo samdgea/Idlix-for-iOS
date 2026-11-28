@@ -138,7 +138,7 @@
 "cache_cleared" = "Cache Berhasil Dihapus!";
 "about_header" = "Tentang";
 "app_version" = "Versi Aplikasi";
-"made_by" = "Made by";
+"made_by" = "Made By";
 "target_device" = "Target Perangkat";
 "target_device_val" = "iPhone 11 Optimized";
 "connected_status" = "Terhubung! (HTTP %d, %dms)";

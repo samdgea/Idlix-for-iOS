@@ -1546,6 +1546,23 @@
         }
       }
     },
+    "made_by" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Made By"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Made By"
+          }
+        }
+      }
+    },
     "movies" : {
       "extractionState" : "manual",
       "localizations" : {

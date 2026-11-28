@@ -13,7 +13,7 @@ public struct DetailView: View {
     }
 
     private var isSeries: Bool {
-        viewModel.contentType == "series" || viewModel.contentType == "tv_series"
+        viewModel.contentType == "series" || viewModel.contentType == "tv_series" || viewModel.contentType == "episode"
     }
 
     public var body: some View {
@@ -127,7 +127,8 @@ public struct DetailView: View {
                         // Top-level download button only for Movies (TV Series downloads are per-episode)
                         if !isSeries {
                             let movieId = viewModel.movieDetail?.id ?? viewModel.slug
-                            let movieDl = downloadStore.getItem(contentId: movieId)
+                            let movieDl = downloadStore.findPlayableOffline(contentId: movieId, slug: viewModel.slug)
+                                ?? downloadStore.getItem(contentId: movieId)
 
                             if let dl = movieDl, dl.isPlayableOffline {
                                 Button(action: {

@@ -72,4 +72,9 @@ public struct WatchHistoryItem: Identifiable, Codable, Hashable, Sendable {
     public var isUnfinished: BooleanLiteralType {
         positionMs >= 10_000 && (durationMs <= 0 || Double(positionMs) < (Double(durationMs) * 0.95))
     }
+
+    public var isSeriesContent: Bool {
+        let lower = contentType.lowercased()
+        return lower == "series" || lower == "tv_series" || lower == "episode"
+    }
 }

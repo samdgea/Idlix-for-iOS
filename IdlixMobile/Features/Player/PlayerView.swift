@@ -5,6 +5,7 @@ public struct PlayerView: View {
     @StateObject private var viewModel: PlayerViewModel
     @ObservedObject private var appearanceStore = PlayerAppearanceStore.shared
     @ObservedObject private var authStore = AuthSessionStore.shared
+    @ObservedObject private var pipManager = PipManager.shared
     @State private var isShowingPositionEditor = false
     @State private var isShowingAccountSheet = false
 
@@ -49,8 +50,10 @@ public struct PlayerView: View {
                     .ignoresSafeArea(edges: viewModel.isFullscreen ? .all : [])
             }
 
-            // Custom Subtitle Overlay
-            SubtitleOverlayView(currentTime: viewModel.currentTime, cues: viewModel.cues)
+            // Custom Subtitle Overlay (hidden in PiP since AVFoundation renders native WebVTT subtitles)
+            if !pipManager.isPipActive {
+                SubtitleOverlayView(currentTime: viewModel.currentTime, cues: viewModel.cues)
+            }
 
             // Buffering Indicator
             if viewModel.isBuffering && viewModel.playbackError == nil {
@@ -201,47 +204,288 @@ public struct PlayerView: View {
     }
 }
 
-private struct VideoPlayerWrapper: UIViewControllerRepresentable {
+private final class PlayerLayerUIView: UIView {
+    override class var layerClass: AnyClass { AVPlayerLayer.self }
+
+    var playerLayer: AVPlayerLayer {
+        layer as! AVPlayerLayer
+    }
+}
+
+private struct VideoPlayerWrapper: UIViewRepresentable {
     let player: AVPlayer
     let backgroundColorARGB: UInt32
 
-    func makeUIViewController(context: Context) -> AVPlayerViewController {
-        let controller = AVPlayerViewController()
-        controller.player = player
-        controller.showsPlaybackControls = false
-        controller.videoGravity = .resizeAspect
-        applyBackground(to: controller)
+    func makeUIView(context: Context) -> PlayerLayerUIView {
+        let view = PlayerLayerUIView()
+        view.playerLayer.player = player
+        view.playerLayer.videoGravity = .resizeAspect
+        applyBackground(to: view)
+        PipManager.shared.setup(with: view.playerLayer)
+        return view
+    }
 
-        if let layer = findPlayerLayer(in: controller.view.layer) {
-            PipManager.shared.setup(with: layer)
+    func updateUIView(_ uiView: PlayerLayerUIView, context: Context) {
+        if uiView.playerLayer.player !== player {
+            uiView.playerLayer.player = player
+            PipManager.shared.setup(with: uiView.playerLayer)
         }
-
-        return controller
+        applyBackground(to: uiView)
     }
 
-    func updateUIViewController(_ uiViewController: AVPlayerViewController, context: Context) {
-        uiViewController.player = player
-        applyBackground(to: uiViewController)
-    }
-
-    private func applyBackground(to controller: AVPlayerViewController) {
+    private func applyBackground(to view: PlayerLayerUIView) {
         let uiColor = UIColor(argb: backgroundColorARGB)
-        controller.view.backgroundColor = uiColor
-        controller.contentOverlayView?.backgroundColor = .clear
-        if let layer = findPlayerLayer(in: controller.view.layer) {
-            layer.backgroundColor = uiColor.cgColor
+        view.backgroundColor = uiColor
+        view.playerLayer.backgroundColor = uiColor.cgColor
+    }
+}
+
+public struct DirectPlaybackSession: Identifiable {
+    public let id = UUID()
+    public let streamUrl: String
+    public let title: String
+    public let contentId: String
+    public let contentType: String
+    public let slug: String?
+    public let posterUrl: String?
+    public let backdropUrl: String?
+    public let availableSubtitles: [SubtitleTrack]
+    public let resolvedOrigin: String?
+}
+
+@MainActor
+public final class DirectPlaybackLauncher: ObservableObject {
+    @Published public var isResolving: Bool = false
+    @Published public var resolvingTitle: String = ""
+    @Published public var resolvingBackdropUrl: String? = nil
+    @Published public var streamPhase: SecureStreamPhase = .connecting
+    @Published public var verificationChallenge: PlaybackVerificationChallenge? = nil
+    @Published public var errorMessage: String? = nil
+    @Published public var activeSession: DirectPlaybackSession? = nil
+
+    private let repository = IdlixRepository.shared
+    private var resolveTask: Task<ResolvedPlayback, Error>?
+    private var verificationContinuation: CheckedContinuation<String?, Never>?
+    private var lastVerificationDismissedAt: Date?
+    private var maxObservedCountdown: Int = 15
+
+    public init() {}
+
+    deinit {
+        resolveTask?.cancel()
+        if let continuation = verificationContinuation {
+            verificationContinuation = nil
+            continuation.resume(returning: nil)
         }
     }
 
-    private func findPlayerLayer(in layer: CALayer) -> AVPlayerLayer? {
-        if let playerLayer = layer as? AVPlayerLayer {
-            return playerLayer
+    public func play(historyItem item: WatchHistoryItem) {
+        cancel()
+        errorMessage = nil
+
+        let isSeries = item.isSeriesContent
+        let fallbackSlug = isSeries ? nil : item.slug
+
+        if let offline = DownloadStore.shared.findPlayableOffline(contentId: item.contentId, slug: fallbackSlug),
+           let offlineUrl = LocalHlsServer.shared.offlineUrl(for: offline.contentId)?.absoluteString {
+            activeSession = DirectPlaybackSession(
+                streamUrl: offlineUrl,
+                title: offline.title,
+                contentId: offline.contentId,
+                contentType: item.contentType,
+                slug: item.slug ?? offline.slug,
+                posterUrl: item.posterUrl ?? offline.posterUrl,
+                backdropUrl: item.backdropUrl ?? offline.backdropUrl,
+                availableSubtitles: offline.resolvedSubtitles,
+                resolvedOrigin: nil
+            )
+            return
         }
-        for sublayer in layer.sublayers ?? [] {
-            if let found = findPlayerLayer(in: sublayer) {
-                return found
+
+        let resolveType = isSeries ? "episode" : "movie"
+        resolvingTitle = item.title
+        resolvingBackdropUrl = item.backdropUrl ?? item.posterUrl
+        isResolving = true
+        maxObservedCountdown = 15
+        streamPhase = .connecting
+
+        let currentUserId = AuthSessionStore.shared.currentUserId
+        let task = Task<ResolvedPlayback, Error> { [repository] in
+            try await repository.resolveStream(
+                contentType: resolveType,
+                contentId: item.contentId,
+                contentTitle: item.title,
+                userId: currentUserId,
+                onCountdown: { [weak self] seconds in
+                    Task { @MainActor [weak self] in
+                        guard let self, self.isResolving else { return }
+                        if seconds > 0 {
+                            if seconds > self.maxObservedCountdown {
+                                self.maxObservedCountdown = max(seconds, 1)
+                            }
+                            self.streamPhase = .countdown(remaining: seconds, total: self.maxObservedCountdown)
+                        } else if self.streamPhase != .verifying {
+                            self.streamPhase = .claiming
+                        }
+                    }
+                },
+                onVerificationRequired: { [weak self] challenge in
+                    guard let self else { return nil }
+                    return await self.requestVerification(challenge)
+                }
+            )
+        }
+        resolveTask = task
+
+        Task {
+            do {
+                let playback = try await task.value
+                self.resolveTask = nil
+
+                if let dismissedAt = self.lastVerificationDismissedAt {
+                    let elapsed = Date().timeIntervalSince(dismissedAt)
+                    if elapsed < 0.40 {
+                        let waitNs = UInt64((0.40 - elapsed) * 1_000_000_000)
+                        try? await Task.sleep(nanoseconds: waitNs)
+                    }
+                    self.lastVerificationDismissedAt = nil
+                }
+
+                self.activeSession = DirectPlaybackSession(
+                    streamUrl: playback.hlsMasterUrl,
+                    title: playback.title.isEmpty ? item.title : playback.title,
+                    contentId: item.contentId,
+                    contentType: item.contentType,
+                    slug: item.slug,
+                    posterUrl: item.posterUrl,
+                    backdropUrl: item.backdropUrl,
+                    availableSubtitles: playback.subtitles,
+                    resolvedOrigin: playback.resolvedOrigin
+                )
+                try? await Task.sleep(nanoseconds: 350_000_000)
+                self.clearResolvingOverlay()
+            } catch is CancellationError {
+                self.resolveTask = nil
+                self.clearResolvingOverlay()
+            } catch {
+                self.resolveTask = nil
+                self.clearResolvingOverlay()
+                self.errorMessage = error.localizedDescription
             }
         }
-        return nil
+    }
+
+    public func completeVerification(token: String?) {
+        if verificationChallenge != nil {
+            lastVerificationDismissedAt = Date()
+        }
+        verificationChallenge = nil
+        if let continuation = verificationContinuation {
+            verificationContinuation = nil
+            continuation.resume(returning: token)
+        }
+        if token != nil && isResolving {
+            streamPhase = .claiming
+        }
+    }
+
+    public func cancel() {
+        resolveTask?.cancel()
+        resolveTask = nil
+        completeVerification(token: nil)
+        clearResolvingOverlay()
+    }
+
+    public func clearResolvingOverlay() {
+        var tx = Transaction()
+        tx.disablesAnimations = true
+        withTransaction(tx) {
+            isResolving = false
+            streamPhase = .connecting
+        }
+    }
+
+    private func requestVerification(_ challenge: PlaybackVerificationChallenge) async -> String? {
+        if let previous = verificationContinuation {
+            verificationContinuation = nil
+            previous.resume(returning: nil)
+        }
+        streamPhase = .verifying
+        return await withCheckedContinuation { continuation in
+            self.verificationContinuation = continuation
+            self.verificationChallenge = challenge
+        }
+    }
+}
+
+public struct DirectPlaybackPresenterModifier: ViewModifier {
+    @ObservedObject var launcher: DirectPlaybackLauncher
+
+    public func body(content: Content) -> some View {
+        content
+            .overlay {
+                ZStack {
+                    if launcher.isResolving {
+                        SecureStreamLoadingView(
+                            title: launcher.resolvingTitle,
+                            backdropUrl: launcher.resolvingBackdropUrl,
+                            phase: launcher.streamPhase,
+                            onCancel: {
+                                launcher.cancel()
+                            }
+                        )
+                        .transition(.opacity)
+                    }
+                }
+                .animation(.easeInOut(duration: 0.2), value: launcher.isResolving)
+            }
+            .sheet(
+                item: $launcher.verificationChallenge,
+                onDismiss: {
+                    launcher.completeVerification(token: nil)
+                }
+            ) { challenge in
+                TurnstileVerificationSheet(challenge: challenge) { token in
+                    launcher.completeVerification(token: token)
+                }
+                .presentationDetents([.medium])
+                .presentationDragIndicator(.visible)
+            }
+            .fullScreenCover(item: $launcher.activeSession) { session in
+                PlayerView(
+                    streamUrl: session.streamUrl,
+                    title: session.title,
+                    contentId: session.contentId,
+                    contentType: session.contentType,
+                    slug: session.slug,
+                    posterUrl: session.posterUrl,
+                    backdropUrl: session.backdropUrl,
+                    availableSubtitles: session.availableSubtitles,
+                    resolvedOrigin: session.resolvedOrigin,
+                    onDismiss: {
+                        launcher.activeSession = nil
+                        launcher.clearResolvingOverlay()
+                    }
+                )
+            }
+            .alert(
+                L10n.failedToPlay,
+                isPresented: Binding(
+                    get: { launcher.errorMessage != nil },
+                    set: { if !$0 { launcher.errorMessage = nil } }
+                )
+            ) {
+                Button(L10n.close, role: .cancel) {
+                    launcher.errorMessage = nil
+                }
+            } message: {
+                Text(launcher.errorMessage ?? "")
+            }
+    }
+}
+
+public extension View {
+    func directPlaybackPresenter(launcher: DirectPlaybackLauncher) -> some View {
+        modifier(DirectPlaybackPresenterModifier(launcher: launcher))
     }
 }

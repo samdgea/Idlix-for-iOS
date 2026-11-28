@@ -1,6 +1,7 @@
 import SwiftUI
 
 public struct LibraryView: View {
+    @StateObject private var playbackLauncher = DirectPlaybackLauncher()
     @ObservedObject private var historyStore = WatchHistoryStore.shared
     @ObservedObject private var downloadStore = DownloadStore.shared
     @ObservedObject private var authStore = AuthSessionStore.shared
@@ -33,9 +34,12 @@ public struct LibraryView: View {
                     } else {
                         List {
                             ForEach(historyStore.historyItems) { item in
-                                NavigationLink(destination: DetailView(slug: item.slug ?? item.contentId, contentType: item.contentType)) {
+                                Button {
+                                    playbackLauncher.play(historyItem: item)
+                                } label: {
                                     HistoryRow(item: item)
                                 }
+                                .buttonStyle(.plain)
                                 .listRowBackground(Color(white: 0.08))
                             }
                             .onDelete { indices in
@@ -83,6 +87,8 @@ public struct LibraryView: View {
             .background(Color(white: 0.05).ignoresSafeArea())
             .navigationTitle(L10n.myLibrary)
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar(playbackLauncher.isResolving ? .hidden : .visible, for: .navigationBar)
+            .directPlaybackPresenter(launcher: playbackLauncher)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     HStack(spacing: 14) {
@@ -157,7 +163,7 @@ private struct HistoryRow: View {
                     .lineLimit(2)
 
                 HStack {
-                    Text(item.contentType == "series" ? L10n.tabSeries : L10n.tabMovies)
+                    Text(item.isSeriesContent ? L10n.tabSeries : L10n.tabMovies)
                         .font(.caption2)
                         .foregroundColor(.yellow)
 

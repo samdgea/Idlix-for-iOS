@@ -7,8 +7,11 @@ public final class PipManager: NSObject, ObservableObject, AVPictureInPictureCon
 
     @Published public var isPipPossible: Bool = false
     @Published public var isPipActive: Bool = false
+    public var onWillStartPip: (() -> Void)?
+    public var onDidStopPip: (() -> Void)?
 
     private var pipController: AVPictureInPictureController?
+    private var possibleObservation: NSKeyValueObservation?
 
     public override init() {
         super.init()
@@ -30,10 +33,21 @@ public final class PipManager: NSObject, ObservableObject, AVPictureInPictureCon
             return
         }
 
-        pipController = AVPictureInPictureController(playerLayer: playerLayer)
-        pipController?.delegate = self
-        pipController?.canStartPictureInPictureAutomaticallyFromInline = true
-        isPipPossible = pipController?.isPictureInPicturePossible ?? false
+        possibleObservation?.invalidate()
+        possibleObservation = nil
+
+        let controller = AVPictureInPictureController(playerLayer: playerLayer)
+        controller?.delegate = self
+        controller?.canStartPictureInPictureAutomaticallyFromInline = true
+        pipController = controller
+        isPipPossible = controller?.isPictureInPicturePossible ?? false
+
+        possibleObservation = controller?.observe(\.isPictureInPicturePossible, options: [.new]) { [weak self] ctrl, _ in
+            let possible = ctrl.isPictureInPicturePossible
+            Task { @MainActor [weak self] in
+                self?.isPipPossible = possible
+            }
+        }
     }
 
     public func togglePip() {
@@ -47,20 +61,44 @@ public final class PipManager: NSObject, ObservableObject, AVPictureInPictureCon
 
     // MARK: - Delegate
     nonisolated public func pictureInPictureControllerWillStartPictureInPicture(_ pictureInPictureController: AVPictureInPictureController) {
-        Task { @MainActor in
-            self.isPipActive = true
+        if Thread.isMainThread {
+            MainActor.assumeIsolated {
+                self.isPipActive = true
+                self.onWillStartPip?()
+            }
+        } else {
+            Task { @MainActor in
+                self.isPipActive = true
+                self.onWillStartPip?()
+            }
         }
     }
 
     nonisolated public func pictureInPictureControllerDidStopPictureInPicture(_ pictureInPictureController: AVPictureInPictureController) {
-        Task { @MainActor in
-            self.isPipActive = false
+        if Thread.isMainThread {
+            MainActor.assumeIsolated {
+                self.isPipActive = false
+                self.onDidStopPip?()
+            }
+        } else {
+            Task { @MainActor in
+                self.isPipActive = false
+                self.onDidStopPip?()
+            }
         }
     }
 
     nonisolated public func pictureInPictureController(_ pictureInPictureController: AVPictureInPictureController, failedToStartPictureInPictureWithError error: Error) {
-        Task { @MainActor in
-            self.isPipActive = false
+        if Thread.isMainThread {
+            MainActor.assumeIsolated {
+                self.isPipActive = false
+                self.onDidStopPip?()
+            }
+        } else {
+            Task { @MainActor in
+                self.isPipActive = false
+                self.onDidStopPip?()
+            }
         }
     }
 }

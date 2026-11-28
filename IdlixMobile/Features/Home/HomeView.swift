@@ -2,6 +2,7 @@ import SwiftUI
 
 public struct HomeView: View {
     @StateObject private var viewModel = HomeViewModel()
+    @StateObject private var playbackLauncher = DirectPlaybackLauncher()
     @ObservedObject private var historyStore = WatchHistoryStore.shared
     @ObservedObject private var authStore = AuthSessionStore.shared
 
@@ -37,9 +38,12 @@ public struct HomeView: View {
                             ScrollView(.horizontal, showsIndicators: false) {
                                 HStack(spacing: 12) {
                                     ForEach(historyStore.unfinishedItems) { item in
-                                        NavigationLink(destination: DetailView(slug: item.slug ?? item.contentId, contentType: item.contentType)) {
+                                        Button {
+                                            playbackLauncher.play(historyItem: item)
+                                        } label: {
                                             ContinueWatchingCard(item: item)
                                         }
+                                        .buttonStyle(.plain)
                                     }
                                 }
                                 .padding(.horizontal)
@@ -134,6 +138,8 @@ public struct HomeView: View {
             }
             .background(Color(white: 0.05).ignoresSafeArea())
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar(playbackLauncher.isResolving ? .hidden : .visible, for: .navigationBar)
+            .directPlaybackPresenter(launcher: playbackLauncher)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
                     Image("idlix_logo")

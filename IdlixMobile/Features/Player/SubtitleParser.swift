@@ -378,4 +378,37 @@ public enum SubtitleParser {
         }
         return cleaned.trimmingCharacters(in: .whitespacesAndNewlines)
     }
+
+    public static func formatAsWebVTT(cues: [SubtitleCue]) -> String {
+        guard !cues.isEmpty else {
+            return "WEBVTT\nX-TIMESTAMP-MAP=MPEGTS:0,LOCAL:00:00:00.000\n\n"
+        }
+
+        var lines: [String] = [
+            "WEBVTT",
+            "X-TIMESTAMP-MAP=MPEGTS:0,LOCAL:00:00:00.000",
+            ""
+        ]
+        lines.reserveCapacity(cues.count * 3 + 3)
+
+        for cue in cues {
+            let start = formatVttTimestamp(max(0, cue.startTime))
+            let end = formatVttTimestamp(max(cue.startTime + 0.05, cue.endTime))
+            lines.append("\(start) --> \(end)")
+            lines.append(cue.text)
+            lines.append("")
+        }
+
+        return lines.joined(separator: "\n")
+    }
+
+    private static func formatVttTimestamp(_ seconds: TimeInterval) -> String {
+        let totalMs = Int((seconds * 1000.0).rounded())
+        let ms = totalMs % 1000
+        let totalSec = totalMs / 1000
+        let sec = totalSec % 60
+        let min = (totalSec / 60) % 60
+        let hr = totalSec / 3600
+        return String(format: "%02d:%02d:%02d.%03d", hr, min, sec, ms)
+    }
 }

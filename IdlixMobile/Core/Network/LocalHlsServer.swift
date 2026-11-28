@@ -26,10 +26,48 @@ public final class LocalHlsServer: @unchecked Sendable {
     private var listener: NWListener?
     private var port: UInt16 = 0
     private var isReady = false
-    private let queue = DispatchQueue(label: "com.idlix.localhls", qos: .userInitiated)
+    private let listenerQueue = DispatchQueue(label: "com.idlix.localhls.listener", qos: .userInitiated)
+    private let connectionQueue = DispatchQueue(label: "com.idlix.localhls.conn", qos: .userInitiated, attributes: .concurrent)
     private let lock = NSLock()
     private let urlSession: URLSession
     private var activeOrigin: String?
+    private var pipSubtitleVtt: String = "WEBVTT\n\n"
+    private var pipSubtitleVersion: Int = 0
+
+    public static let pipSubtitleGroupId = "idlix-subs"
+    public static let pipSubtitleTrackName = "PiP Subtitles"
+
+    public func setActivePipSubtitle(vttContent: String?) {
+        lock.lock()
+        if let vtt = vttContent, !vtt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            pipSubtitleVtt = vtt
+        } else {
+            pipSubtitleVtt = "WEBVTT\n\n"
+        }
+        pipSubtitleVersion += 1
+        lock.unlock()
+    }
+
+    public func clearActivePipSubtitle() {
+        lock.lock()
+        pipSubtitleVtt = "WEBVTT\n\n"
+        pipSubtitleVersion += 1
+        lock.unlock()
+    }
+
+    private func currentPipSubtitle() -> (vtt: String, version: Int) {
+        lock.lock()
+        let result = (pipSubtitleVtt, pipSubtitleVersion)
+        lock.unlock()
+        return result
+    }
+
+    private func currentPort() -> UInt16 {
+        lock.lock()
+        let p = port
+        lock.unlock()
+        return p
+    }
 
     public func setPlaybackOrigin(_ origin: String?) {
         let trimmed = origin?.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -65,15 +103,17 @@ public final class LocalHlsServer: @unchecked Sendable {
     @discardableResult
     public func start() -> UInt16 {
         lock.lock()
-        defer { lock.unlock() }
 
         if isReady && port > 0 && listener != nil {
-            return port
+            let existingPort = port
+            lock.unlock()
+            return existingPort
         }
 
         if let existing = listener, let p = existing.port?.rawValue, p > 0 {
             self.port = p
             self.isReady = true
+            lock.unlock()
             return p
         }
 
@@ -92,29 +132,48 @@ public final class LocalHlsServer: @unchecked Sendable {
 
             let newListener = try NWListener(using: parameters)
             self.listener = newListener
+            lock.unlock()
 
             let sema = DispatchSemaphore(value: 0)
+            let signaled = NSLock()
+            var hasSignaled = false
+            let signalOnce = {
+                signaled.lock()
+                if !hasSignaled {
+                    hasSignaled = true
+                    sema.signal()
+                }
+                signaled.unlock()
+            }
 
             newListener.stateUpdateHandler = { [weak self] state in
                 guard let self = self else { return }
                 switch state {
                 case .ready:
                     if let p = newListener.port?.rawValue {
+                        self.lock.lock()
                         self.port = p
                         self.isReady = true
+                        self.lock.unlock()
                     }
-                    sema.signal()
+                    signalOnce()
                 case .waiting(let err):
                     print("[LocalHlsServer] listener waiting: \(err)")
+                    self.lock.lock()
                     self.isReady = false
+                    self.lock.unlock()
                 case .failed(let err):
                     print("[LocalHlsServer] listener failed: \(err)")
+                    self.lock.lock()
                     self.isReady = false
                     self.port = 0
-                    sema.signal()
+                    self.lock.unlock()
+                    signalOnce()
                 case .cancelled:
+                    self.lock.lock()
                     self.isReady = false
                     self.port = 0
+                    self.lock.unlock()
                 default:
                     break
                 }
@@ -124,10 +183,11 @@ public final class LocalHlsServer: @unchecked Sendable {
                 self?.handleIncomingConnection(connection)
             }
 
-            newListener.start(queue: queue)
+            newListener.start(queue: listenerQueue)
             _ = sema.wait(timeout: .now() + 2.0)
-            return port
+            return currentPort()
         } catch {
+            lock.unlock()
             print("[LocalHlsServer] failed to create listener: \(error)")
             return 0
         }
@@ -176,11 +236,30 @@ public final class LocalHlsServer: @unchecked Sendable {
 
     // MARK: - Connection Handler
     private func handleIncomingConnection(_ connection: NWConnection) {
-        connection.start(queue: queue)
+        connection.start(queue: connectionQueue)
         readHttpRequest(connection: connection, accumulated: Data())
     }
 
     private func readHttpRequest(connection: NWConnection, accumulated: Data) {
+        if let headerRange = self.findHeaderEnd(in: accumulated) {
+            let headerData = accumulated.subdata(in: 0..<headerRange.upperBound)
+            let trailingData = accumulated.count > headerRange.upperBound
+                ? accumulated.subdata(in: headerRange.upperBound..<accumulated.count)
+                : Data()
+            if let headerString = String(data: headerData, encoding: .utf8) {
+                Task {
+                    await self.processRequest(
+                        headerString: headerString,
+                        trailingData: trailingData,
+                        connection: connection
+                    )
+                }
+            } else {
+                connection.cancel()
+            }
+            return
+        }
+
         connection.receive(minimumIncompleteLength: 1, maximumLength: 65536) { [weak self] content, _, isComplete, error in
             guard let self = self else {
                 connection.cancel()
@@ -198,9 +277,16 @@ public final class LocalHlsServer: @unchecked Sendable {
 
             if let headerRange = self.findHeaderEnd(in: buffer) {
                 let headerData = buffer.subdata(in: 0..<headerRange.upperBound)
+                let trailingData = buffer.count > headerRange.upperBound
+                    ? buffer.subdata(in: headerRange.upperBound..<buffer.count)
+                    : Data()
                 if let headerString = String(data: headerData, encoding: .utf8) {
                     Task {
-                        await self.processRequest(headerString: headerString, connection: connection)
+                        await self.processRequest(
+                            headerString: headerString,
+                            trailingData: trailingData,
+                            connection: connection
+                        )
                     }
                 } else {
                     connection.cancel()
@@ -222,7 +308,7 @@ public final class LocalHlsServer: @unchecked Sendable {
         return data.range(of: doubleLf)
     }
 
-    private func processRequest(headerString: String, connection: NWConnection) async {
+    private func processRequest(headerString: String, trailingData: Data, connection: NWConnection) async {
         let lines = headerString.components(separatedBy: "\n").map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
         guard let firstLine = lines.first, !firstLine.isEmpty else {
             sendError(connection: connection, statusCode: 400, message: "Bad Request")
@@ -251,12 +337,28 @@ public final class LocalHlsServer: @unchecked Sendable {
             return
         }
 
+        let clientWantsKeepAlive = (headers["connection"]?.lowercased() != "close")
+
+        // Route 0: PiP WebVTT Subtitles (/pip-sub/playlist.m3u8, /pip-sub/active.vtt)
+        if components.path.hasPrefix("/pip-sub/") {
+            handlePipSubtitleRequest(
+                path: components.path,
+                method: method,
+                keepAlive: clientWantsKeepAlive,
+                trailingData: trailingData,
+                connection: connection
+            )
+            return
+        }
+
         // Route 1: Offline Local HLS Static File Server (/offline/<contentId>/...)
         if components.path.hasPrefix("/offline/") {
             handleOfflineRequest(
                 path: components.path,
                 method: method,
                 clientHeaders: headers,
+                keepAlive: clientWantsKeepAlive,
+                trailingData: trailingData,
                 connection: connection
             )
             return
@@ -305,11 +407,78 @@ public final class LocalHlsServer: @unchecked Sendable {
         )
     }
 
+    // MARK: - PiP WebVTT Subtitle Serving
+    private func handlePipSubtitleRequest(
+        path: String,
+        method: String,
+        keepAlive: Bool,
+        trailingData: Data,
+        connection: NWConnection
+    ) {
+        let subState = currentPipSubtitle()
+        let activePort = currentPort()
+
+        if path.hasSuffix(".m3u8") {
+            let playlist = [
+                "#EXTM3U",
+                "#EXT-X-VERSION:3",
+                "#EXT-X-TARGETDURATION:86400",
+                "#EXT-X-MEDIA-SEQUENCE:0",
+                "#EXT-X-PLAYLIST-TYPE:VOD",
+                "#EXTINF:86400.000,",
+                "http://127.0.0.1:\(activePort)/pip-sub/active.vtt?v=\(subState.version)",
+                "#EXT-X-ENDLIST",
+                ""
+            ].joined(separator: "\n")
+            let data = Data(playlist.utf8)
+            sendResponse(
+                connection: connection,
+                statusCode: 200,
+                statusText: "OK",
+                headers: [
+                    "Content-Type": "application/vnd.apple.mpegurl",
+                    "Content-Length": "\(data.count)",
+                    "Cache-Control": "no-store, no-cache, must-revalidate",
+                    "Access-Control-Allow-Origin": "*",
+                    "Connection": keepAlive ? "keep-alive" : "close"
+                ],
+                body: (method == "HEAD") ? nil : data,
+                keepAlive: keepAlive,
+                trailingData: trailingData
+            )
+            return
+        }
+
+        if path.hasSuffix(".vtt") {
+            let data = Data(subState.vtt.utf8)
+            sendResponse(
+                connection: connection,
+                statusCode: 200,
+                statusText: "OK",
+                headers: [
+                    "Content-Type": "text/vtt; charset=utf-8",
+                    "Content-Length": "\(data.count)",
+                    "Cache-Control": "no-store, no-cache, must-revalidate",
+                    "Access-Control-Allow-Origin": "*",
+                    "Connection": keepAlive ? "keep-alive" : "close"
+                ],
+                body: (method == "HEAD") ? nil : data,
+                keepAlive: keepAlive,
+                trailingData: trailingData
+            )
+            return
+        }
+
+        sendError(connection: connection, statusCode: 404, message: "Subtitle Resource Not Found")
+    }
+
     // MARK: - Offline Local File Serving
     private func handleOfflineRequest(
         path: String,
         method: String,
         clientHeaders: [String: String],
+        keepAlive: Bool,
+        trailingData: Data,
         connection: NWConnection
     ) {
         let prefix = "/offline/"
@@ -335,61 +504,220 @@ public final class LocalHlsServer: @unchecked Sendable {
 
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         let downloadDir = docs.appendingPathComponent("Downloads/\(contentId)", isDirectory: true)
-        let targetFile = downloadDir.appendingPathComponent(relativeFilePath)
+        let isRawMediaAlias = (relativeFilePath == "raw-media.m3u8")
+        let actualRelativePath = isRawMediaAlias ? "playlist.m3u8" : relativeFilePath
+        let targetFile = downloadDir.appendingPathComponent(actualRelativePath)
 
-        guard FileManager.default.fileExists(atPath: targetFile.path),
-              var fileData = try? Data(contentsOf: targetFile) else {
+        guard FileManager.default.fileExists(atPath: targetFile.path) else {
             sendError(connection: connection, statusCode: 404, message: "Offline File Not Found: \(relativeFilePath)")
             return
         }
 
         let ext = targetFile.pathExtension.lowercased()
 
-        // Ensure local media playlists always end with #EXT-X-ENDLIST so AVPlayer treats them as VOD
-        if ext == "m3u8", let text = String(data: fileData, encoding: .utf8) {
-            if text.contains("#EXTINF") && !text.uppercased().contains("#EXT-X-ENDLIST") {
-                let fixedText = text.trimmingCharacters(in: .whitespacesAndNewlines) + "\n#EXT-X-ENDLIST\n"
-                fileData = Data(fixedText.utf8)
+        if ext == "m3u8" {
+            guard let rawText = try? String(contentsOf: targetFile, encoding: .utf8) else {
+                sendError(connection: connection, statusCode: 404, message: "Offline Playlist Unreadable")
+                return
             }
-        }
 
-        let contentType = mimeType(forExtension: ext)
-        let totalLength = fileData.count
+            let activePort = currentPort()
+            let finalPlaylistText: String
+            if !isRawMediaAlias && relativeFilePath == "playlist.m3u8" {
+                if rawText.uppercased().contains("#EXT-X-STREAM-INF") {
+                    finalPlaylistText = injectPipSubtitleTrack(intoMasterPlaylist: rawText, port: activePort)
+                } else {
+                    finalPlaylistText = buildSyntheticMasterPlaylist(mediaPlaylistUri: "raw-media.m3u8", port: activePort)
+                }
+            } else {
+                finalPlaylistText = normalizeVodMediaPlaylist(rawText)
+            }
 
-        if let rangeHeader = clientHeaders["range"],
-           let byteRange = parseRangeHeader(rangeHeader, totalLength: totalLength) {
-            let sliced = fileData.subdata(in: byteRange.start..<(byteRange.end + 1))
+            let fileData = Data(finalPlaylistText.utf8)
             let headers: [String: String] = [
-                "Content-Type": contentType,
-                "Content-Length": "\(sliced.count)",
-                "Content-Range": "bytes \(byteRange.start)-\(byteRange.end)/\(totalLength)",
+                "Content-Type": "application/vnd.apple.mpegurl",
+                "Content-Length": "\(fileData.count)",
                 "Accept-Ranges": "bytes",
+                "Cache-Control": "no-cache",
                 "Access-Control-Allow-Origin": "*",
-                "Connection": "close"
-            ]
-            sendResponse(
-                connection: connection,
-                statusCode: 206,
-                statusText: "Partial Content",
-                headers: headers,
-                body: (method == "HEAD") ? nil : sliced
-            )
-        } else {
-            let headers: [String: String] = [
-                "Content-Type": contentType,
-                "Content-Length": "\(totalLength)",
-                "Accept-Ranges": "bytes",
-                "Access-Control-Allow-Origin": "*",
-                "Connection": "close"
+                "Connection": keepAlive ? "keep-alive" : "close"
             ]
             sendResponse(
                 connection: connection,
                 statusCode: 200,
                 statusText: "OK",
                 headers: headers,
-                body: (method == "HEAD") ? nil : fileData
+                body: (method == "HEAD") ? nil : fileData,
+                keepAlive: keepAlive,
+                trailingData: trailingData
+            )
+            return
+        }
+
+        guard let attrs = try? FileManager.default.attributesOfItem(atPath: targetFile.path),
+              let totalLength = (attrs[.size] as? NSNumber)?.intValue else {
+            sendError(connection: connection, statusCode: 404, message: "Offline File Unreadable: \(relativeFilePath)")
+            return
+        }
+
+        let contentType = mimeType(forExtension: ext)
+
+        if let rangeHeader = clientHeaders["range"],
+           let byteRange = parseRangeHeader(rangeHeader, totalLength: totalLength) {
+            let sliceLength = byteRange.end - byteRange.start + 1
+            let bodyData: Data?
+            if method == "HEAD" {
+                bodyData = nil
+            } else {
+                guard let slice = readFileSlice(url: targetFile, offset: byteRange.start, length: sliceLength) else {
+                    sendError(connection: connection, statusCode: 500, message: "Failed to read offline byte range")
+                    return
+                }
+                bodyData = slice
+            }
+
+            let headers: [String: String] = [
+                "Content-Type": contentType,
+                "Content-Length": "\(sliceLength)",
+                "Content-Range": "bytes \(byteRange.start)-\(byteRange.end)/\(totalLength)",
+                "Accept-Ranges": "bytes",
+                "Cache-Control": "public, max-age=31536000, immutable",
+                "Access-Control-Allow-Origin": "*",
+                "Connection": keepAlive ? "keep-alive" : "close"
+            ]
+            sendResponse(
+                connection: connection,
+                statusCode: 206,
+                statusText: "Partial Content",
+                headers: headers,
+                body: bodyData,
+                keepAlive: keepAlive,
+                trailingData: trailingData
+            )
+        } else {
+            let bodyData: Data?
+            if method == "HEAD" {
+                bodyData = nil
+            } else {
+                guard let mapped = try? Data(contentsOf: targetFile, options: .mappedIfSafe) else {
+                    sendError(connection: connection, statusCode: 500, message: "Failed to read offline file")
+                    return
+                }
+                bodyData = mapped
+            }
+
+            let headers: [String: String] = [
+                "Content-Type": contentType,
+                "Content-Length": "\(totalLength)",
+                "Accept-Ranges": "bytes",
+                "Cache-Control": "public, max-age=31536000, immutable",
+                "Access-Control-Allow-Origin": "*",
+                "Connection": keepAlive ? "keep-alive" : "close"
+            ]
+            sendResponse(
+                connection: connection,
+                statusCode: 200,
+                statusText: "OK",
+                headers: headers,
+                body: bodyData,
+                keepAlive: keepAlive,
+                trailingData: trailingData
             )
         }
+    }
+
+    private func readFileSlice(url: URL, offset: Int, length: Int) -> Data? {
+        guard let handle = try? FileHandle(forReadingFrom: url) else { return nil }
+        defer { try? handle.close() }
+        do {
+            try handle.seek(toOffset: UInt64(offset))
+            return try handle.read(upToCount: length) ?? Data()
+        } catch {
+            return nil
+        }
+    }
+
+    private func normalizeVodMediaPlaylist(_ text: String) -> String {
+        let upper = text.uppercased()
+        guard upper.contains("#EXTINF") else { return text }
+
+        var lines = text
+            .components(separatedBy: .newlines)
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+
+        if !upper.contains("#EXT-X-PLAYLIST-TYPE:") {
+            if let firstIdx = lines.firstIndex(where: { $0.uppercased().hasPrefix("#EXTM3U") }) {
+                lines.insert("#EXT-X-PLAYLIST-TYPE:VOD", at: firstIdx + 1)
+            } else {
+                lines.insert("#EXT-X-PLAYLIST-TYPE:VOD", at: 0)
+            }
+        }
+
+        if !upper.contains("#EXT-X-ENDLIST") {
+            lines.append("#EXT-X-ENDLIST")
+        }
+
+        return lines.joined(separator: "\n") + "\n"
+    }
+
+    private func buildSyntheticMasterPlaylist(mediaPlaylistUri: String, port: UInt16) -> String {
+        return [
+            "#EXTM3U",
+            "#EXT-X-VERSION:3",
+            "#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID=\"\(Self.pipSubtitleGroupId)\",NAME=\"\(Self.pipSubtitleTrackName)\",LANGUAGE=\"id\",DEFAULT=NO,AUTOSELECT=NO,FORCED=NO,URI=\"http://127.0.0.1:\(port)/pip-sub/playlist.m3u8\"",
+            "#EXT-X-STREAM-INF:BANDWIDTH=2500000,SUBTITLES=\"\(Self.pipSubtitleGroupId)\"",
+            mediaPlaylistUri,
+            ""
+        ].joined(separator: "\n")
+    }
+
+    private func injectPipSubtitleTrack(intoMasterPlaylist content: String, port: UInt16) -> String {
+        let lines = content.components(separatedBy: .newlines)
+        var output: [String] = []
+        output.reserveCapacity(lines.count + 2)
+
+        let mediaTag = "#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID=\"\(Self.pipSubtitleGroupId)\",NAME=\"\(Self.pipSubtitleTrackName)\",LANGUAGE=\"id\",DEFAULT=NO,AUTOSELECT=NO,FORCED=NO,URI=\"http://127.0.0.1:\(port)/pip-sub/playlist.m3u8\""
+        var insertedMediaTag = false
+
+        for rawLine in lines {
+            let line = rawLine.trimmingCharacters(in: .whitespacesAndNewlines)
+            if line.isEmpty { continue }
+
+            let upper = line.uppercased()
+            if upper.hasPrefix("#EXTM3U") {
+                output.append(line)
+                if !insertedMediaTag {
+                    output.append(mediaTag)
+                    insertedMediaTag = true
+                }
+            } else if upper.hasPrefix("#EXT-X-STREAM-INF:") {
+                if !insertedMediaTag {
+                    output.append(mediaTag)
+                    insertedMediaTag = true
+                }
+                output.append(withPipSubtitleGroup(line))
+            } else {
+                output.append(line)
+            }
+        }
+
+        return output.joined(separator: "\n") + "\n"
+    }
+
+    private func withPipSubtitleGroup(_ streamInfLine: String) -> String {
+        if let regex = try? NSRegularExpression(pattern: #"SUBTITLES="[^"]*""#, options: [.caseInsensitive]) {
+            let nsRange = NSRange(streamInfLine.startIndex..., in: streamInfLine)
+            if regex.firstMatch(in: streamInfLine, options: [], range: nsRange) != nil {
+                return regex.stringByReplacingMatches(
+                    in: streamInfLine,
+                    options: [],
+                    range: nsRange,
+                    withTemplate: "SUBTITLES=\"\(Self.pipSubtitleGroupId)\""
+                )
+            }
+        }
+        return "\(streamInfLine),SUBTITLES=\"\(Self.pipSubtitleGroupId)\""
     }
 
     private func parseRangeHeader(_ rangeHeader: String, totalLength: Int) -> (start: Int, end: Int)? {
@@ -484,13 +812,26 @@ public final class LocalHlsServer: @unchecked Sendable {
                 let baseToken = HlsPlaylistParser.extractTokenQuery(url: finalBaseUrl.absoluteString)
                 let targetToken = HlsPlaylistParser.extractTokenQuery(url: targetUrl.absoluteString)
                 let effectiveToken = !baseToken.isEmpty ? baseToken : (!targetToken.isEmpty ? targetToken : inheritedToken)
+                let activePort = currentPort()
 
-                let rewritten = rewritePlaylist(
-                    content: playlistText,
-                    baseUrl: finalBaseUrl,
-                    tokenQuery: effectiveToken,
-                    port: self.port
-                )
+                let isMaster = playlistText.uppercased().contains("#EXT-X-STREAM-INF")
+                let rewritten: String
+                if !isMaster && requestPath == "/proxy/master.m3u8" {
+                    let encodedMediaUrl = encodeUrl(finalBaseUrl.absoluteString)
+                    let encodedTk = encodeUrl(effectiveToken)
+                    let mediaUri = "http://127.0.0.1:\(activePort)/proxy/media.m3u8?url=\(encodedMediaUrl)&tk=\(encodedTk)&isSub=1"
+                    rewritten = buildSyntheticMasterPlaylist(mediaPlaylistUri: mediaUri, port: activePort)
+                } else {
+                    let baseRewritten = rewritePlaylist(
+                        content: playlistText,
+                        baseUrl: finalBaseUrl,
+                        tokenQuery: effectiveToken,
+                        port: activePort
+                    )
+                    rewritten = isMaster
+                        ? injectPipSubtitleTrack(intoMasterPlaylist: baseRewritten, port: activePort)
+                        : baseRewritten
+                }
 
                 let responseData = Data(rewritten.utf8)
                 sendResponse(
@@ -719,7 +1060,9 @@ public final class LocalHlsServer: @unchecked Sendable {
         statusCode: Int,
         statusText: String,
         headers: [String: String],
-        body: Data?
+        body: Data?,
+        keepAlive: Bool = false,
+        trailingData: Data = Data()
     ) {
         var headerString = "HTTP/1.1 \(statusCode) \(statusText)\r\n"
         for (key, val) in headers {
@@ -727,22 +1070,55 @@ public final class LocalHlsServer: @unchecked Sendable {
         }
         headerString += "\r\n"
 
-        var fullData = Data(headerString.utf8)
-        if let body = body {
-            fullData.append(body)
-        }
+        let headerData = Data(headerString.utf8)
 
-        connection.send(
-            content: fullData,
-            contentContext: .finalMessage,
-            isComplete: true,
-            completion: .contentProcessed({ [weak connection] _ in
-                guard let connection = connection else { return }
-                DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 1.0) {
-                    connection.cancel()
-                }
-            })
-        )
+        if let body = body, !body.isEmpty {
+            connection.send(
+                content: headerData,
+                contentContext: .defaultMessage,
+                isComplete: false,
+                completion: .idempotent
+            )
+            connection.send(
+                content: body,
+                contentContext: keepAlive ? .defaultMessage : .finalMessage,
+                isComplete: !keepAlive,
+                completion: .contentProcessed({ [weak self, weak connection] error in
+                    guard let connection = connection else { return }
+                    if error != nil {
+                        connection.cancel()
+                        return
+                    }
+                    if keepAlive {
+                        self?.readHttpRequest(connection: connection, accumulated: trailingData)
+                    } else {
+                        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 0.25) {
+                            connection.cancel()
+                        }
+                    }
+                })
+            )
+        } else {
+            connection.send(
+                content: headerData,
+                contentContext: keepAlive ? .defaultMessage : .finalMessage,
+                isComplete: !keepAlive,
+                completion: .contentProcessed({ [weak self, weak connection] error in
+                    guard let connection = connection else { return }
+                    if error != nil {
+                        connection.cancel()
+                        return
+                    }
+                    if keepAlive {
+                        self?.readHttpRequest(connection: connection, accumulated: trailingData)
+                    } else {
+                        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 0.25) {
+                            connection.cancel()
+                        }
+                    }
+                })
+            )
+        }
     }
 
     private func encodeUrl(_ string: String) -> String {

@@ -56,11 +56,15 @@ public final class DetailViewModel: ObservableObject {
         }
     }
 
+    private var isSeriesType: Bool {
+        contentType == "series" || contentType == "tv_series" || contentType == "episode"
+    }
+
     public func loadDetail() async {
         isLoading = true
         errorMessage = nil
 
-        if contentType == "series" || contentType == "tv_series" {
+        if isSeriesType {
             if let series = await repository.getSeriesDetail(slug: slug) {
                 self.seriesDetail = series
                 self.selectedSeasonNumber = series.seasons?.first?.seasonNumber ?? 1
@@ -69,7 +73,44 @@ public final class DetailViewModel: ObservableObject {
                     self.activeContentId = firstEp.id
                 }
             } else {
-                errorMessage = "Gagal memuat detail serial"
+                let offlineItems = DownloadStore.shared.playableItems(forSlug: slug)
+                if let first = offlineItems.first {
+                    let sorted = offlineItems.sorted { a, b in
+                        if (a.seasonNumber ?? 1) != (b.seasonNumber ?? 1) {
+                            return (a.seasonNumber ?? 1) < (b.seasonNumber ?? 1)
+                        }
+                        return (a.episodeNumber ?? 1) < (b.episodeNumber ?? 1)
+                    }
+                    let offlineEpisodes = sorted.map { dl in
+                        Episode(
+                            id: dl.contentId,
+                            episodeNumber: dl.episodeNumber ?? 1,
+                            name: dl.episodeTitle ?? dl.title,
+                            overview: dl.overview,
+                            stillPath: dl.backdropUrl ?? dl.posterUrl,
+                            runtime: dl.runtimeMin ?? (dl.durationSec > 0 ? Int(dl.durationSec / 60) : nil),
+                            hasVideo: true
+                        )
+                    }
+                    let seasonNum = sorted.first?.seasonNumber ?? 1
+                    self.seriesDetail = SeriesDetail(
+                        id: first.slug,
+                        title: first.seriesTitle ?? first.title,
+                        slug: first.slug,
+                        overview: first.overview,
+                        posterPath: first.posterUrl,
+                        backdropPath: first.backdropUrl,
+                        firstAirDate: first.year,
+                        voteAverage: first.rating
+                    )
+                    self.selectedSeasonNumber = seasonNum
+                    self.episodes = offlineEpisodes
+                    if let firstEp = offlineEpisodes.first {
+                        self.activeContentId = firstEp.id
+                    }
+                } else {
+                    errorMessage = "Gagal memuat detail serial"
+                }
             }
         } else {
             if let movie = await repository.getMovieDetail(slug: slug) {
@@ -81,6 +122,21 @@ public final class DetailViewModel: ObservableObject {
                     contentTitle: movie.title,
                     userId: AuthSessionStore.shared.currentUserId
                 )
+            } else if let offline = DownloadStore.shared.findPlayableOffline(contentId: slug, slug: slug) {
+                self.movieDetail = MovieDetail(
+                    id: offline.contentId,
+                    title: offline.title,
+                    slug: offline.slug,
+                    overview: offline.overview,
+                    posterPath: offline.posterUrl,
+                    backdropPath: offline.backdropUrl,
+                    releaseDate: offline.year,
+                    duration: offline.runtimeMin ?? (offline.durationSec > 0 ? Int(offline.durationSec / 60) : nil),
+                    runtime: offline.runtimeMin,
+                    voteAverage: offline.rating,
+                    quality: offline.qualityLabel
+                )
+                self.activeContentId = offline.contentId
             } else {
                 errorMessage = "Gagal memuat detail film"
             }
@@ -149,7 +205,7 @@ public final class DetailViewModel: ObservableObject {
     public func play(targetType: String? = nil, targetId: String? = nil, targetTitle: String? = nil) async {
         cancelResolving()
 
-        let isSeries = (contentType == "series" || contentType == "tv_series")
+        let isSeries = isSeriesType
         let type: String
         let id: String
         let title: String
@@ -176,16 +232,17 @@ public final class DetailViewModel: ObservableObject {
         self.resolvedPlayback = nil
         self.errorMessage = nil
 
-        // Check if already downloaded offline
-        if let offlineItem = DownloadStore.shared.getItem(contentId: id),
-           offlineItem.isPlayableOffline,
-           let offlineUrl = LocalHlsServer.shared.offlineUrl(for: id)?.absoluteString {
+        // Check if already downloaded offline (match by contentId or slug fallback)
+        let fallbackSlug = (targetId == nil) ? slug : nil
+        if let offlineItem = DownloadStore.shared.findPlayableOffline(contentId: id, slug: fallbackSlug),
+           let offlineUrl = LocalHlsServer.shared.offlineUrl(for: offlineItem.contentId)?.absoluteString {
+            self.activeContentId = offlineItem.contentId
             self.resolvedPlayback = ResolvedPlayback(
                 title: offlineItem.title,
                 hlsMasterUrl: offlineUrl,
                 subtitles: offlineItem.resolvedSubtitles,
                 durationSec: offlineItem.durationSec,
-                videoId: id
+                videoId: offlineItem.contentId
             )
             return
         }

@@ -46,6 +46,22 @@ public final class DownloadStore: ObservableObject {
         downloads.first { $0.contentId == contentId }
     }
 
+    public func findPlayableOffline(contentId: String, slug: String? = nil) -> OfflineDownloadItem? {
+        if let direct = downloads.first(where: { $0.contentId == contentId && $0.isPlayableOffline }) {
+            return direct
+        }
+        if let slug = slug, !slug.isEmpty {
+            if let bySlug = downloads.first(where: { ($0.slug == slug || $0.contentId == slug) && $0.isPlayableOffline }) {
+                return bySlug
+            }
+        }
+        return nil
+    }
+
+    public func playableItems(forSlug slug: String) -> [OfflineDownloadItem] {
+        downloads.filter { ($0.slug == slug || $0.contentId == slug) && $0.isPlayableOffline }
+    }
+
     public func remove(contentId: String) {
         if let item = getItem(contentId: contentId) {
             try? fileManager.removeItem(at: item.resolvedDownloadDir)
