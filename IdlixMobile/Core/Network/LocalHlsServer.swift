@@ -236,7 +236,12 @@ public final class LocalHlsServer: @unchecked Sendable {
 
     // MARK: - Connection Handler
     private func handleIncomingConnection(_ connection: NWConnection) {
-        connection.start(queue: connectionQueue)
+        let perConnectionQueue = DispatchQueue(
+            label: "com.idlix.localhls.conn.serial",
+            qos: .userInitiated,
+            target: connectionQueue
+        )
+        connection.start(queue: perConnectionQueue)
         readHttpRequest(connection: connection, accumulated: Data())
     }
 
@@ -1076,13 +1081,13 @@ public final class LocalHlsServer: @unchecked Sendable {
             connection.send(
                 content: headerData,
                 contentContext: .defaultMessage,
-                isComplete: false,
+                isComplete: true,
                 completion: .idempotent
             )
             connection.send(
                 content: body,
                 contentContext: keepAlive ? .defaultMessage : .finalMessage,
-                isComplete: !keepAlive,
+                isComplete: true,
                 completion: .contentProcessed({ [weak self, weak connection] error in
                     guard let connection = connection else { return }
                     if error != nil {
@@ -1092,7 +1097,7 @@ public final class LocalHlsServer: @unchecked Sendable {
                     if keepAlive {
                         self?.readHttpRequest(connection: connection, accumulated: trailingData)
                     } else {
-                        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 0.25) {
+                        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 1.0) {
                             connection.cancel()
                         }
                     }
@@ -1102,7 +1107,7 @@ public final class LocalHlsServer: @unchecked Sendable {
             connection.send(
                 content: headerData,
                 contentContext: keepAlive ? .defaultMessage : .finalMessage,
-                isComplete: !keepAlive,
+                isComplete: true,
                 completion: .contentProcessed({ [weak self, weak connection] error in
                     guard let connection = connection else { return }
                     if error != nil {
@@ -1112,7 +1117,7 @@ public final class LocalHlsServer: @unchecked Sendable {
                     if keepAlive {
                         self?.readHttpRequest(connection: connection, accumulated: trailingData)
                     } else {
-                        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 0.25) {
+                        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 1.0) {
                             connection.cancel()
                         }
                     }

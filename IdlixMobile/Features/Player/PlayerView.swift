@@ -132,32 +132,34 @@ public struct PlayerView: View {
                 .padding()
             }
 
-            // Touch HUD & Gestures
-            PlayerControlsView(
-                title: viewModel.title,
-                isPlaying: $viewModel.isPlaying,
-                currentTime: viewModel.currentTime,
-                duration: viewModel.duration,
-                isFullscreen: $viewModel.isFullscreen,
-                onSeek: { target in
-                    viewModel.seek(to: target)
-                },
-                onTogglePlay: {
-                    viewModel.togglePlay()
-                },
-                onToggleFullscreen: {
-                    withAnimation {
-                        viewModel.isFullscreen.toggle()
+            // Touch HUD & Gestures (hidden while playback error overlay is shown)
+            if viewModel.playbackError == nil {
+                PlayerControlsView(
+                    title: viewModel.title,
+                    isPlaying: $viewModel.isPlaying,
+                    currentTime: viewModel.currentTime,
+                    duration: viewModel.duration,
+                    isFullscreen: $viewModel.isFullscreen,
+                    onSeek: { target in
+                        viewModel.seek(to: target)
+                    },
+                    onTogglePlay: {
+                        viewModel.togglePlay()
+                    },
+                    onToggleFullscreen: {
+                        withAnimation {
+                            viewModel.isFullscreen.toggle()
+                        }
+                    },
+                    onOpenSubtitlePicker: {
+                        viewModel.isShowingSubtitlePicker = true
+                    },
+                    onDismiss: {
+                        viewModel.cleanup()
+                        onDismiss()
                     }
-                },
-                onOpenSubtitlePicker: {
-                    viewModel.isShowingSubtitlePicker = true
-                },
-                onDismiss: {
-                    viewModel.cleanup()
-                    onDismiss()
-                }
-            )
+                )
+            }
         }
         .sheet(isPresented: $viewModel.isShowingSubtitlePicker) {
             SubtitlePickerSheet(

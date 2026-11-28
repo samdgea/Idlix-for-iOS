@@ -232,8 +232,8 @@ public final class DetailViewModel: ObservableObject {
         self.resolvedPlayback = nil
         self.errorMessage = nil
 
-        // Check if already downloaded offline (match by contentId or slug fallback)
-        let fallbackSlug = (targetId == nil) ? slug : nil
+        // Check if already downloaded offline (only fallback to slug for movies, never mix series episodes)
+        let fallbackSlug = (!isSeries && targetId == nil) ? slug : nil
         if let offlineItem = DownloadStore.shared.findPlayableOffline(contentId: id, slug: fallbackSlug),
            let offlineUrl = LocalHlsServer.shared.offlineUrl(for: offlineItem.contentId)?.absoluteString {
             self.activeContentId = offlineItem.contentId
