@@ -1,5 +1,10 @@
 import SwiftUI
 import AVKit
+#if os(iOS)
+import UIKit
+#elseif os(macOS)
+import AppKit
+#endif
 
 public struct PlayerView: View {
     @StateObject private var viewModel: PlayerViewModel
@@ -8,6 +13,12 @@ public struct PlayerView: View {
     @ObservedObject private var pipManager = PipManager.shared
     @State private var isShowingPositionEditor = false
     @State private var isShowingAccountSheet = false
+    #if os(macOS)
+    @FocusState private var isPlayerFocused: Bool
+    @State private var keyboardHudText: String?
+    @State private var keyboardHudIcon: String?
+    @State private var keyboardHudTask: Task<Void, Never>?
+    #endif
 
     public let onDismiss: () -> Void
 
@@ -96,6 +107,7 @@ public struct PlayerView: View {
                             .background(Color.yellow)
                             .cornerRadius(8)
                         }
+                        .macPlainButtonStyle()
 
                         Button {
                             viewModel.cleanup()
@@ -109,6 +121,7 @@ public struct PlayerView: View {
                                 .background(Color(white: 0.2))
                                 .cornerRadius(8)
                         }
+                        .macPlainButtonStyle()
                     }
                     .padding(.top, 8)
 
@@ -127,12 +140,13 @@ public struct PlayerView: View {
                             .background(Color.green.opacity(0.16))
                             .cornerRadius(8)
                         }
+                        .macPlainButtonStyle()
                     }
                 }
                 .padding()
             }
 
-            // Touch HUD & Gestures (hidden while playback error overlay is shown)
+            // Touch / Mouse HUD & Gestures (hidden while playback error overlay is shown)
             if viewModel.playbackError == nil {
                 PlayerControlsView(
                     title: viewModel.title,
@@ -140,6 +154,14 @@ public struct PlayerView: View {
                     currentTime: viewModel.currentTime,
                     duration: viewModel.duration,
                     isFullscreen: $viewModel.isFullscreen,
+                    volume: viewModel.volume,
+                    isMuted: viewModel.isMuted,
+                    onVolumeChange: { newVol in
+                        viewModel.setVolume(newVol)
+                    },
+                    onToggleMute: {
+                        viewModel.toggleMute()
+                    },
                     onSeek: { target in
                         viewModel.seek(to: target)
                     },
@@ -147,9 +169,13 @@ public struct PlayerView: View {
                         viewModel.togglePlay()
                     },
                     onToggleFullscreen: {
+                        #if os(macOS)
+                        MacWindowHelper.toggleFullScreen()
+                        #else
                         withAnimation {
                             viewModel.isFullscreen.toggle()
                         }
+                        #endif
                     },
                     onOpenSubtitlePicker: {
                         viewModel.isShowingSubtitlePicker = true
@@ -160,6 +186,23 @@ public struct PlayerView: View {
                     }
                 )
             }
+
+            #if os(macOS)
+            if let hudText = keyboardHudText, let hudIcon = keyboardHudIcon {
+                VStack(spacing: 8) {
+                    Image(systemName: hudIcon)
+                        .font(.title2)
+                    Text(hudText)
+                        .font(.headline.bold())
+                }
+                .foregroundColor(.white)
+                .padding(.horizontal, 22)
+                .padding(.vertical, 16)
+                .background(RoundedRectangle(cornerRadius: 12).fill(Color.black.opacity(0.78)))
+                .allowsHitTesting(false)
+                .transition(.opacity)
+            }
+            #endif
         }
         .sheet(isPresented: $viewModel.isShowingSubtitlePicker) {
             SubtitlePickerSheet(
@@ -178,11 +221,12 @@ public struct PlayerView: View {
                 }
             )
         }
-        .fullScreenCover(isPresented: $isShowingPositionEditor) {
+        .editorFullScreenPresentation(isPresented: $isShowingPositionEditor) {
             NavigationStack {
                 SubtitlePositionEditorView(restoreOrientationOnDisappear: false)
             }
         }
+        #if os(iOS)
         .onChange(of: isShowingPositionEditor) { _, showing in
             if !showing {
                 AppDelegate.setOrientation(viewModel.isFullscreen ? .landscape : .allButUpsideDown)
@@ -191,21 +235,120 @@ public struct PlayerView: View {
         .onChange(of: viewModel.isFullscreen) { _, fullscreen in
             AppDelegate.setOrientation(fullscreen ? .landscape : .portrait)
         }
+        #endif
         .sheet(isPresented: $isShowingAccountSheet) {
             NavigationStack {
                 AccountView(presentedInSheet: true)
             }
+            #if os(macOS)
+            .frame(minWidth: 500, minHeight: 540)
+            #endif
         }
+        #if os(macOS)
+        .focusable()
+        .focused($isPlayerFocused)
+        .focusEffectDisabled()
+        .onKeyPress(.space) {
+            viewModel.togglePlay()
+            showMacHud(icon: viewModel.isPlaying ? "play.fill" : "pause.fill", text: viewModel.isPlaying ? "Play" : "Pause")
+            return .handled
+        }
+        .onKeyPress(.leftArrow) {
+            let target = max(0, viewModel.currentTime - 10)
+            viewModel.seek(to: target)
+            showMacHud(icon: "gobackward.10", text: "-10s")
+            return .handled
+        }
+        .onKeyPress(.rightArrow) {
+            let target = min(viewModel.duration, viewModel.currentTime + 10)
+            viewModel.seek(to: target)
+            showMacHud(icon: "goforward.10", text: "+10s")
+            return .handled
+        }
+        .onKeyPress(.upArrow) {
+            viewModel.adjustVolume(delta: 0.1)
+            showMacHud(icon: "speaker.wave.3.fill", text: "\(Int((viewModel.volume * 100).rounded()))%")
+            return .handled
+        }
+        .onKeyPress(.downArrow) {
+            viewModel.adjustVolume(delta: -0.1)
+            showMacHud(icon: viewModel.volume <= 0.01 ? "speaker.slash.fill" : "speaker.wave.1.fill", text: "\(Int((viewModel.volume * 100).rounded()))%")
+            return .handled
+        }
+        .onKeyPress(.escape) {
+            if MacWindowHelper.isFullScreen {
+                MacWindowHelper.toggleFullScreen()
+            } else {
+                viewModel.cleanup()
+                onDismiss()
+            }
+            return .handled
+        }
+        .onKeyPress(characters: CharacterSet(charactersIn: "fFmMpPcC")) { press in
+            switch press.characters.lowercased() {
+            case "f":
+                MacWindowHelper.toggleFullScreen()
+                return .handled
+            case "m":
+                viewModel.toggleMute()
+                showMacHud(icon: viewModel.isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill", text: viewModel.isMuted ? "Muted" : "\(Int((viewModel.volume * 100).rounded()))%")
+                return .handled
+            case "p":
+                PipManager.shared.togglePip()
+                return .handled
+            case "c":
+                viewModel.isShowingSubtitlePicker = true
+                return .handled
+            default:
+                return .ignored
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didEnterFullScreenNotification)) { _ in
+            viewModel.isFullscreen = true
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didExitFullScreenNotification)) { _ in
+            viewModel.isFullscreen = false
+        }
+        #endif
         .onAppear {
             viewModel.setupPlayer()
+            #if os(macOS)
+            viewModel.isFullscreen = MacWindowHelper.isFullScreen
+            isPlayerFocused = true
+            #endif
         }
         .onDisappear {
             viewModel.cleanup()
+            #if os(iOS)
             AppDelegate.restoreDefaultOrientation(preferPortrait: true)
+            #elseif os(macOS)
+            keyboardHudTask?.cancel()
+            #endif
         }
     }
+
+    #if os(macOS)
+    private func showMacHud(icon: String, text: String) {
+        keyboardHudTask?.cancel()
+        withAnimation(.easeOut(duration: 0.12)) {
+            keyboardHudIcon = icon
+            keyboardHudText = text
+        }
+        keyboardHudTask = Task {
+            try? await Task.sleep(nanoseconds: 850_000_000)
+            guard !Task.isCancelled else { return }
+            await MainActor.run {
+                withAnimation(.easeIn(duration: 0.2)) {
+                    keyboardHudText = nil
+                    keyboardHudIcon = nil
+                }
+            }
+        }
+    }
+    #endif
 }
 
+#if os(iOS)
 private final class PlayerLayerUIView: UIView {
     override class var layerClass: AnyClass { AVPlayerLayer.self }
 
@@ -241,6 +384,61 @@ private struct VideoPlayerWrapper: UIViewRepresentable {
         view.playerLayer.backgroundColor = uiColor.cgColor
     }
 }
+#elseif os(macOS)
+private final class PlayerLayerNSView: NSView {
+    let playerLayer = AVPlayerLayer()
+
+    override init(frame frameRect: NSRect) {
+        super.init(frame: frameRect)
+        wantsLayer = true
+        layer = CALayer()
+        playerLayer.videoGravity = .resizeAspect
+        playerLayer.autoresizingMask = [.layerWidthSizable, .layerHeightSizable]
+        layer?.addSublayer(playerLayer)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func layout() {
+        super.layout()
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        playerLayer.frame = bounds
+        CATransaction.commit()
+    }
+}
+
+private struct VideoPlayerWrapper: NSViewRepresentable {
+    let player: AVPlayer
+    let backgroundColorARGB: UInt32
+
+    func makeNSView(context: Context) -> PlayerLayerNSView {
+        let view = PlayerLayerNSView()
+        view.playerLayer.player = player
+        view.playerLayer.videoGravity = .resizeAspect
+        applyBackground(to: view)
+        PipManager.shared.setup(with: view.playerLayer)
+        return view
+    }
+
+    func updateNSView(_ nsView: PlayerLayerNSView, context: Context) {
+        if nsView.playerLayer.player !== player {
+            nsView.playerLayer.player = player
+            PipManager.shared.setup(with: nsView.playerLayer)
+        }
+        applyBackground(to: nsView)
+    }
+
+    private func applyBackground(to view: PlayerLayerNSView) {
+        let cgColor = NSColor(argb: backgroundColorARGB).cgColor
+        view.layer?.backgroundColor = cgColor
+        view.playerLayer.backgroundColor = cgColor
+    }
+}
+#endif
 
 public struct DirectPlaybackSession: Identifiable {
     public let id = UUID()
@@ -450,10 +648,9 @@ public struct DirectPlaybackPresenterModifier: ViewModifier {
                 TurnstileVerificationSheet(challenge: challenge) { token in
                     launcher.completeVerification(token: token)
                 }
-                .presentationDetents([.medium])
-                .presentationDragIndicator(.visible)
+                .adaptiveMediumSheet(macWidth: 460, macHeight: 400)
             }
-            .fullScreenCover(item: $launcher.activeSession) { session in
+            .playerFullScreenPresentation(item: $launcher.activeSession) { session in
                 PlayerView(
                     streamUrl: session.streamUrl,
                     title: session.title,

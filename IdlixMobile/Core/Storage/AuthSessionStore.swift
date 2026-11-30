@@ -1,7 +1,6 @@
 import Foundation
 import Combine
 import CryptoKit
-import UIKit
 
 @MainActor
 public final class AuthSessionStore: ObservableObject {
@@ -81,6 +80,10 @@ public final class AuthSessionStore: ObservableObject {
             guard let value = element.value as? Int8, value != 0 else { return }
             acc.append(String(UnicodeScalar(UInt8(value))))
         }
+        #if os(macOS)
+        return identifier.isEmpty ? "Mac" : identifier
+        #else
         return identifier.isEmpty ? "iPhone" : identifier
+        #endif
     }
 }

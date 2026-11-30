@@ -21,11 +21,16 @@ public struct AccountView: View {
                     authenticatedContent(user: user)
                 }
             }
+            #if os(macOS)
+            .frame(maxWidth: 580)
+            .frame(maxWidth: .infinity)
+            #endif
             .padding()
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(white: 0.05).ignoresSafeArea())
         .navigationTitle(L10n.accountTitle)
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationBarTitleDisplayMode()
         .toolbar {
             if presentedInSheet {
                 ToolbarItem(placement: .cancellationAction) {
@@ -92,10 +97,11 @@ public struct AccountView: View {
                         .foregroundColor(.white.opacity(0.8))
 
                     TextField(L10n.accountIdentifierPlaceholder, text: $viewModel.identifier)
-                        .keyboardType(.emailAddress)
+                        .textFieldStyle(.plain)
+                        .emailKeyboardType()
                         .textContentType(.username)
                         .autocorrectionDisabled()
-                        .textInputAutocapitalization(.never)
+                        .disableAutocapitalization()
                         .padding(12)
                         .background(RoundedRectangle(cornerRadius: 10).fill(Color(white: 0.14)))
                         .foregroundColor(.white)
@@ -110,11 +116,13 @@ public struct AccountView: View {
                         Group {
                             if viewModel.isPasswordVisible {
                                 TextField(L10n.accountPasswordPlaceholder, text: $viewModel.password)
+                                    .textFieldStyle(.plain)
                                     .textContentType(.password)
                                     .autocorrectionDisabled()
-                                    .textInputAutocapitalization(.never)
+                                    .disableAutocapitalization()
                             } else {
                                 SecureField(L10n.accountPasswordPlaceholder, text: $viewModel.password)
+                                    .textFieldStyle(.plain)
                                     .textContentType(.password)
                             }
                         }
@@ -126,6 +134,7 @@ public struct AccountView: View {
                             Image(systemName: viewModel.isPasswordVisible ? "eye.slash" : "eye")
                                 .foregroundColor(.white.opacity(0.6))
                         }
+                        .macPlainButtonStyle()
                     }
                     .padding(12)
                     .background(RoundedRectangle(cornerRadius: 10).fill(Color(white: 0.14)))
@@ -164,6 +173,7 @@ public struct AccountView: View {
                     .padding(.vertical, 13)
                     .background(RoundedRectangle(cornerRadius: 10).fill(Color.yellow))
                 }
+                .macPlainButtonStyle()
                 .disabled(viewModel.isLoading)
             }
             .padding()
@@ -258,6 +268,7 @@ public struct AccountView: View {
                         .padding(.vertical, 10)
                         .background(RoundedRectangle(cornerRadius: 8).fill(Color.white.opacity(0.12)))
                     }
+                    .macPlainButtonStyle()
                     .disabled(viewModel.isRefreshingProfile || viewModel.isLoggingOut)
 
                     HStack(spacing: 10) {
@@ -271,6 +282,7 @@ public struct AccountView: View {
                                 .padding(.vertical, 10)
                                 .background(RoundedRectangle(cornerRadius: 8).fill(Color.red.opacity(0.75)))
                         }
+                        .macPlainButtonStyle()
                         .disabled(viewModel.isLoggingOut)
 
                         Button {
@@ -286,6 +298,7 @@ public struct AccountView: View {
                                         .stroke(Color.red.opacity(0.7), lineWidth: 1)
                                 )
                         }
+                        .macPlainButtonStyle()
                         .disabled(viewModel.isLoggingOut)
                     }
                 }
@@ -321,8 +334,13 @@ public struct AccountView: View {
                 } else {
                     ForEach(viewModel.activeSessions) { session in
                         HStack(spacing: 12) {
+                            #if os(macOS)
+                            Image(systemName: session.isCurrent == true ? "laptopcomputer" : "iphone")
+                                .foregroundColor(session.isCurrent == true ? .green : .white.opacity(0.7))
+                            #else
                             Image(systemName: session.isCurrent == true ? "iphone.radiowaves.left.and.right" : "desktopcomputer")
                                 .foregroundColor(session.isCurrent == true ? .green : .white.opacity(0.7))
+                            #endif
 
                             VStack(alignment: .leading, spacing: 3) {
                                 HStack(spacing: 6) {
@@ -366,6 +384,7 @@ public struct AccountView: View {
                                             .background(RoundedRectangle(cornerRadius: 6).fill(Color.red.opacity(0.15)))
                                     }
                                 }
+                                .macPlainButtonStyle()
                                 .disabled(viewModel.revokingSessionHandle != nil)
                             }
                         }
@@ -386,6 +405,7 @@ public struct AccountView: View {
                                 .padding(.vertical, 10)
                                 .background(RoundedRectangle(cornerRadius: 8).fill(Color.yellow.opacity(0.12)))
                         }
+                        .macPlainButtonStyle()
                         .padding(.top, 4)
                     }
                 }

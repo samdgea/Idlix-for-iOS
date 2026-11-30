@@ -3,11 +3,19 @@ import SwiftUI
 public struct SearchView: View {
     @StateObject private var viewModel = SearchViewModel()
 
+    #if os(macOS)
+    private let columns = [
+        GridItem(.adaptive(minimum: 150, maximum: 180), spacing: 18)
+    ]
+    private let cardWidth: CGFloat = 150
+    #else
     private let columns = [
         GridItem(.flexible(), spacing: 12),
         GridItem(.flexible(), spacing: 12),
         GridItem(.flexible(), spacing: 12)
     ]
+    private let cardWidth: CGFloat = 110
+    #endif
 
     public init() {}
 
@@ -20,6 +28,7 @@ public struct SearchView: View {
                         .foregroundColor(.white.opacity(0.6))
 
                     TextField(L10n.searchPlaceholder, text: $viewModel.query)
+                        .textFieldStyle(.plain)
                         .foregroundColor(.white)
                         .autocorrectionDisabled()
                         .onChange(of: viewModel.query) { _, newValue in
@@ -34,6 +43,7 @@ public struct SearchView: View {
                             Image(systemName: "xmark.circle.fill")
                                 .foregroundColor(.white.opacity(0.6))
                         }
+                        .macPlainButtonStyle()
                     }
                 }
                 .padding(12)
@@ -71,7 +81,7 @@ public struct SearchView: View {
                                                 posterUrl: item.posterUrl,
                                                 rating: item.rating,
                                                 year: item.year,
-                                                width: 110
+                                                width: cardWidth
                                             )
 
                                             // Type Badge
@@ -87,15 +97,17 @@ public struct SearchView: View {
                                         }
                                     }
                                 }
+                                .macPlainButtonStyle()
                             }
                         }
                         .padding()
                     }
                 }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color(white: 0.05).ignoresSafeArea())
             .navigationTitle(L10n.search)
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationBarTitleDisplayMode()
         }
     }
 }

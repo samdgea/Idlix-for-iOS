@@ -1,5 +1,8 @@
 import SwiftUI
 import AVFoundation
+#if os(iOS)
+import UIKit
+#endif
 
 public struct PlayerControlsView: View {
     public let title: String
@@ -7,6 +10,10 @@ public struct PlayerControlsView: View {
     public let currentTime: TimeInterval
     public let duration: TimeInterval
     @Binding public var isFullscreen: Bool
+    public let volume: Float
+    public let isMuted: Bool
+    public let onVolumeChange: ((Float) -> Void)?
+    public let onToggleMute: (() -> Void)?
     public let onSeek: (TimeInterval) -> Void
     public let onTogglePlay: () -> Void
     public let onToggleFullscreen: () -> Void
@@ -29,6 +36,10 @@ public struct PlayerControlsView: View {
         currentTime: TimeInterval,
         duration: TimeInterval,
         isFullscreen: Binding<Bool>,
+        volume: Float = 1.0,
+        isMuted: Bool = false,
+        onVolumeChange: ((Float) -> Void)? = nil,
+        onToggleMute: (() -> Void)? = nil,
         onSeek: @escaping (TimeInterval) -> Void,
         onTogglePlay: @escaping () -> Void,
         onToggleFullscreen: @escaping () -> Void,
@@ -40,6 +51,10 @@ public struct PlayerControlsView: View {
         self.currentTime = currentTime
         self.duration = duration
         self._isFullscreen = isFullscreen
+        self.volume = volume
+        self.isMuted = isMuted
+        self.onVolumeChange = onVolumeChange
+        self.onToggleMute = onToggleMute
         self.onSeek = onSeek
         self.onTogglePlay = onTogglePlay
         self.onToggleFullscreen = onToggleFullscreen
@@ -49,6 +64,7 @@ public struct PlayerControlsView: View {
 
     public var body: some View {
         ZStack {
+            #if os(iOS)
             // Background tap to toggle HUD & double tap seek
             GeometryReader { geo in
                 HStack(spacing: 0) {
@@ -88,6 +104,18 @@ public struct PlayerControlsView: View {
             .onTapGesture(count: 1) {
                 toggleControls()
             }
+            #elseif os(macOS)
+            Color.clear
+                .contentShape(Rectangle())
+                .onTapGesture(count: 2) {
+                    onToggleFullscreen()
+                    revealControlsTemporarily()
+                }
+                .onTapGesture(count: 1) {
+                    onTogglePlay()
+                    revealControlsTemporarily()
+                }
+            #endif
 
             // Controls Overlay
             if isShowingControls {
@@ -105,6 +133,10 @@ public struct PlayerControlsView: View {
                                 .padding(10)
                                 .background(Circle().fill(Color.black.opacity(0.5)))
                         }
+                        .macPlainButtonStyle()
+                        #if os(macOS)
+                        .help("Close Player (Esc)")
+                        #endif
 
                         Text(title)
                             .font(.headline)
@@ -123,6 +155,10 @@ public struct PlayerControlsView: View {
                                 .padding(10)
                                 .background(Circle().fill(Color.black.opacity(0.5)))
                         }
+                        .macPlainButtonStyle()
+                        #if os(macOS)
+                        .help("Picture in Picture (P)")
+                        #endif
 
                         Button(action: onOpenSubtitlePicker) {
                             Image(systemName: "captions.bubble.fill")
@@ -131,6 +167,10 @@ public struct PlayerControlsView: View {
                                 .padding(10)
                                 .background(Circle().fill(Color.black.opacity(0.5)))
                         }
+                        .macPlainButtonStyle()
+                        #if os(macOS)
+                        .help("Subtitles & Appearance (C)")
+                        #endif
                     }
                     .padding(.horizontal)
                     .padding(.top, isFullscreen ? 16 : 8)
@@ -146,6 +186,7 @@ public struct PlayerControlsView: View {
                                     .foregroundColor(.white)
                             }
                         }
+                        .macPlainButtonStyle()
 
                         Button(action: { onTogglePlay(); resetTimer() }) {
                             Image(systemName: isPlaying ? "pause.fill" : "play.fill")
@@ -154,6 +195,7 @@ public struct PlayerControlsView: View {
                                 .frame(width: 72, height: 72)
                                 .background(Circle().fill(Color.yellow.opacity(0.9)))
                         }
+                        .macPlainButtonStyle()
 
                         Button(action: { onSeek(min(duration, currentTime + 10)); resetTimer() }) {
                             VStack(spacing: 4) {
@@ -162,6 +204,7 @@ public struct PlayerControlsView: View {
                                     .foregroundColor(.white)
                             }
                         }
+                        .macPlainButtonStyle()
                     }
 
                     Spacer()
@@ -189,6 +232,38 @@ public struct PlayerControlsView: View {
                                 .font(.caption.monospacedDigit())
                                 .foregroundColor(.white)
 
+                            #if os(macOS)
+                            if let onVolumeChange {
+                                HStack(spacing: 6) {
+                                    Button(action: {
+                                        onToggleMute?()
+                                        resetTimer()
+                                    }) {
+                                        Image(systemName: volumeIconName)
+                                            .font(.subheadline)
+                                            .foregroundColor(.white)
+                                            .frame(width: 22)
+                                    }
+                                    .buttonStyle(.plain)
+                                    .help("Mute / Unmute (M)")
+
+                                    Slider(
+                                        value: Binding(
+                                            get: { Double(isMuted ? 0 : volume) },
+                                            set: {
+                                                onVolumeChange(Float($0))
+                                                resetTimer()
+                                            }
+                                        ),
+                                        in: 0...1
+                                    )
+                                    .accentColor(.yellow)
+                                    .frame(width: 96)
+                                }
+                                .padding(.leading, 14)
+                            }
+                            #endif
+
                             Spacer()
 
                             Text(formatTime(duration))
@@ -205,6 +280,10 @@ public struct PlayerControlsView: View {
                                     .padding(8)
                                     .contentShape(Rectangle())
                             }
+                            .macPlainButtonStyle()
+                            #if os(macOS)
+                            .help("Toggle Fullscreen (F)")
+                            #endif
                             .padding(.leading, 4)
                         }
                     }
@@ -236,9 +315,52 @@ public struct PlayerControlsView: View {
                 FeedbackHUD(icon: "speaker.wave.3.fill", value: vol)
             }
         }
+        #if os(macOS)
+        .onContinuousHover { phase in
+            switch phase {
+            case .active:
+                revealControlsTemporarily()
+            case .ended:
+                if isPlaying {
+                    resetTimer()
+                }
+            }
+        }
+        #endif
         .onAppear {
             resetTimer()
         }
+        .onChange(of: isPlaying) { _, playing in
+            if !playing {
+                hideTimer?.cancel()
+                withAnimation(.easeInOut(duration: 0.2)) {
+                    isShowingControls = true
+                }
+            } else {
+                resetTimer()
+            }
+        }
+    }
+
+    private var volumeIconName: String {
+        if isMuted || volume <= 0.01 {
+            return "speaker.slash.fill"
+        } else if volume < 0.45 {
+            return "speaker.wave.1.fill"
+        } else if volume < 0.8 {
+            return "speaker.wave.2.fill"
+        } else {
+            return "speaker.wave.3.fill"
+        }
+    }
+
+    private func revealControlsTemporarily() {
+        if !isShowingControls {
+            withAnimation(.easeInOut(duration: 0.2)) {
+                isShowingControls = true
+            }
+        }
+        resetTimer()
     }
 
     private func toggleControls() {
@@ -252,12 +374,15 @@ public struct PlayerControlsView: View {
 
     private func resetTimer() {
         hideTimer?.cancel()
+        guard isPlaying else { return }
         hideTimer = Task {
             try? await Task.sleep(nanoseconds: 4_000_000_000)
             if !Task.isCancelled {
                 await MainActor.run {
-                    withAnimation(.easeInOut(duration: 0.25)) {
-                        self.isShowingControls = false
+                    if self.isPlaying && !self.isDraggingSlider {
+                        withAnimation(.easeInOut(duration: 0.25)) {
+                            self.isShowingControls = false
+                        }
                     }
                 }
             }
@@ -277,6 +402,7 @@ public struct PlayerControlsView: View {
         }
     }
 
+    #if os(iOS)
     private func handleBrightnessDrag(translationY: CGFloat) {
         guard let screen = (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.screen else { return }
         let currentBri = screen.brightness
@@ -290,6 +416,7 @@ public struct PlayerControlsView: View {
         let delta = -Double(translationY) / 400.0
         volumeFeedback = min(max(0.5 + delta, 0), 1)
     }
+    #endif
 
     private func formatTime(_ seconds: TimeInterval) -> String {
         guard !seconds.isNaN && seconds >= 0 else { return "00:00" }

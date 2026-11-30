@@ -113,12 +113,12 @@ public struct SettingsView: View {
                             if isSubdlKeyRevealed {
                                 TextField(L10n.subdlCustomKeyPlaceholder, text: $customSubdlKeyInput)
                                     .autocorrectionDisabled()
-                                    .textInputAutocapitalization(.never)
+                                    .disableAutocapitalization()
                                     .font(.caption.monospaced())
                             } else {
                                 SecureField(L10n.subdlCustomKeyPlaceholder, text: $customSubdlKeyInput)
                                     .autocorrectionDisabled()
-                                    .textInputAutocapitalization(.never)
+                                    .disableAutocapitalization()
                                     .font(.caption.monospaced())
                             }
 
@@ -192,7 +192,7 @@ public struct SettingsView: View {
                     HStack {
                         TextField("https://...", text: $serverUrl)
                             .autocorrectionDisabled()
-                            .textInputAutocapitalization(.never)
+                            .disableAutocapitalization()
 
                         Button(action: {
                             ApiClient.shared.setBaseUrl(serverUrl)
@@ -316,8 +316,11 @@ public struct SettingsView: View {
                 }
             }
         }
+        #if os(macOS)
+        .formStyle(.grouped)
+        #endif
         .navigationTitle(L10n.settingsTitle)
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationBarTitleDisplayMode()
     }
 
     private var appVersionText: String {

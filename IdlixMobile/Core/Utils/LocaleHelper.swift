@@ -12,7 +12,7 @@ public enum LocaleHelper {
             }
         }
 
-        if #available(iOS 16, *) {
+        if #available(iOS 16, macOS 13, *) {
             if let code = Locale.current.language.languageCode?.identifier.lowercased() {
                 if code == "id" || code == "in" {
                     return "id"

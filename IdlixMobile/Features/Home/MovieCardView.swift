@@ -6,6 +6,9 @@ public struct MovieCardView: View {
     public let rating: String?
     public let year: String?
     public let width: CGFloat
+    #if os(macOS)
+    @State private var isHovered = false
+    #endif
 
     public init(
         title: String,
@@ -53,6 +56,14 @@ public struct MovieCardView: View {
                     .padding(4)
                 }
             }
+            #if os(macOS)
+            .overlay(
+                RoundedRectangle(cornerRadius: 8)
+                    .stroke(isHovered ? Color.yellow.opacity(0.85) : Color.clear, lineWidth: 1.5)
+            )
+            .scaleEffect(isHovered ? 1.03 : 1.0)
+            .animation(.easeOut(duration: 0.15), value: isHovered)
+            #endif
 
             Text(title)
                 .font(.caption.weight(.medium))
@@ -67,5 +78,10 @@ public struct MovieCardView: View {
                     .frame(width: width, alignment: .leading)
             }
         }
+        #if os(macOS)
+        .onHover { hovering in
+            isHovered = hovering
+        }
+        #endif
     }
 }

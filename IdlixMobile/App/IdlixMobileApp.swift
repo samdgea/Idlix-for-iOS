@@ -1,12 +1,23 @@
 import SwiftUI
+#if os(iOS)
+import UIKit
+#elseif os(macOS)
+import AppKit
+#endif
 
 @main
 struct IdlixMobileApp: App {
+    #if os(iOS)
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
+    #elseif os(macOS)
+    @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
+    #endif
+
     @Environment(\.scenePhase) private var scenePhase
     @State private var didEnterBackground = false
 
     init() {
+        #if os(iOS)
         // Configure dark navigation bar and tab bar appearance
         let navBarAppearance = UINavigationBarAppearance()
         navBarAppearance.configureWithOpaqueBackground()
@@ -24,6 +35,7 @@ struct IdlixMobileApp: App {
 
         UITabBar.appearance().standardAppearance = tabBarAppearance
         UITabBar.appearance().scrollEdgeAppearance = tabBarAppearance
+        #endif
 
         // Pre-warm local HLS reverse proxy server
         _ = LocalHlsServer.shared.start()
@@ -33,6 +45,9 @@ struct IdlixMobileApp: App {
         WindowGroup {
             MainTabView()
                 .preferredColorScheme(.dark)
+                #if os(macOS)
+                .frame(minWidth: 960, minHeight: 620)
+                #endif
                 .task {
                     await AuthRepository.shared.bootstrapSession()
                 }
@@ -54,5 +69,19 @@ struct IdlixMobileApp: App {
                     }
                 }
         }
+        #if os(macOS)
+        .defaultSize(width: 1240, height: 800)
+        .windowToolbarStyle(.unified)
+        #endif
+
+        #if os(macOS)
+        Settings {
+            NavigationStack {
+                SettingsView()
+            }
+            .preferredColorScheme(.dark)
+            .frame(minWidth: 620, idealWidth: 680, minHeight: 640, idealHeight: 740)
+        }
+        #endif
     }
 }

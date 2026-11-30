@@ -1,3 +1,4 @@
+#if os(iOS)
 import UIKit
 
 public final class AppDelegate: NSObject, UIApplicationDelegate {
@@ -67,3 +68,16 @@ public final class AppDelegate: NSObject, UIApplicationDelegate {
         }
     }
 }
+#elseif os(macOS)
+import AppKit
+
+public final class AppDelegate: NSObject, NSApplicationDelegate {
+    public func applicationDidFinishLaunching(_ notification: Notification) {
+        NSApp.appearance = NSAppearance(named: .darkAqua)
+    }
+
+    public func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        true
+    }
+}
+#endif

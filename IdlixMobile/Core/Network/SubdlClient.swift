@@ -239,7 +239,12 @@ public final class SubdlClient: @unchecked Sendable {
         }
 
         var request = URLRequest(url: url)
-        request.setValue("Mozilla/5.0 (iPhone; Idlix-iOS)", forHTTPHeaderField: "User-Agent")
+
+        #if os(macOS)
+            request.setValue("Mozilla/5.0 (Macintosh; Idlix-macOS)", forHTTPHeaderField: "User-Agent")
+        #else
+            request.setValue("Mozilla/5.0 (iPhone; Idlix-iOS)", forHTTPHeaderField: "User-Agent")
+        #endif
 
         do {
             let (data, response) = try await session.data(for: request)

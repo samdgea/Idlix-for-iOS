@@ -3,11 +3,19 @@ import SwiftUI
 public struct SeriesView: View {
     @StateObject private var viewModel = SeriesViewModel()
 
+    #if os(macOS)
+    private let columns = [
+        GridItem(.adaptive(minimum: 150, maximum: 180), spacing: 18)
+    ]
+    private let cardWidth: CGFloat = 150
+    #else
     private let columns = [
         GridItem(.flexible(), spacing: 12),
         GridItem(.flexible(), spacing: 12),
         GridItem(.flexible(), spacing: 12)
     ]
+    private let cardWidth: CGFloat = 110
+    #endif
 
     public init() {}
 
@@ -78,6 +86,7 @@ public struct SeriesView: View {
                             .padding(.vertical, 8)
                             .background(RoundedRectangle(cornerRadius: 8).fill(Color.yellow))
                         }
+                        .macPlainButtonStyle()
                     }
                     Spacer()
                 } else {
@@ -90,9 +99,10 @@ public struct SeriesView: View {
                                         posterUrl: series.posterUrl,
                                         rating: series.rating,
                                         year: series.year,
-                                        width: 110
+                                        width: cardWidth
                                     )
                                 }
+                                .macPlainButtonStyle()
                                 .onAppear {
                                     if series.id == viewModel.seriesList.last?.id {
                                         Task {
@@ -115,9 +125,23 @@ public struct SeriesView: View {
                     }
                 }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color(white: 0.05).ignoresSafeArea())
             .navigationTitle(L10n.series)
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationBarTitleDisplayMode()
+            #if os(macOS)
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        Task { await viewModel.loadInitial() }
+                    } label: {
+                        Image(systemName: "arrow.clockwise")
+                    }
+                    .help("Refresh")
+                    .keyboardShortcut("r", modifiers: .command)
+                }
+            }
+            #endif
             .task {
                 if viewModel.seriesList.isEmpty {
                     await viewModel.loadInitial()

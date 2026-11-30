@@ -105,9 +105,14 @@ public final class IdlixAPIService: @unchecked Sendable {
 
         guard (200...299).contains(httpResponse.statusCode) else {
             let apiError = try? JSONDecoder().decode(ApiErrorResponse.self, from: data)
-            let message = apiError?.error?.isEmpty == false
-                ? apiError!.error!
-                : "Gagal mengambil info pemutaran (HTTP \(httpResponse.statusCode))"
+            let message: String
+            if let err = apiError?.error, !err.isEmpty {
+                message = err
+            } else if httpResponse.statusCode == 403 {
+                message = "Gagal mengambil info pemutaran (HTTP 403). Permintaan diblokir oleh server/Cloudflare — jika VPN atau proxy sedang aktif di perangkat ini, coba matikan lalu ulangi."
+            } else {
+                message = "Gagal mengambil info pemutaran (HTTP \(httpResponse.statusCode))"
+            }
             throw NSError(
                 domain: "IdlixAPIService",
                 code: httpResponse.statusCode,

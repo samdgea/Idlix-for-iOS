@@ -26,17 +26,21 @@ public struct DetailView: View {
                     CachedAsyncImage(url: backdrop) { image in
                         image
                             .resizable()
-                            .aspectRatio(16/9, contentMode: .fill)
+                            .aspectRatio(contentMode: .fill)
                     } placeholder: {
                         ZStack {
                             Color(white: 0.12)
                             ProgressView()
                                 .progressViewStyle(CircularProgressViewStyle(tint: .white.opacity(0.4)))
                         }
-                        .aspectRatio(16/9, contentMode: .fill)
                     }
+                    #if os(macOS)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 400)
+                    #else
                     .frame(maxWidth: .infinity)
                     .aspectRatio(16/9, contentMode: .fill)
+                    #endif
                     .clipped()
 
                     LinearGradient(
@@ -122,6 +126,7 @@ public struct DetailView: View {
                             .frame(height: 48)
                             .background(RoundedRectangle(cornerRadius: 10).fill(Color.yellow))
                         }
+                        .macPlainButtonStyle()
                         .disabled(viewModel.isResolvingStream)
 
                         // Top-level download button only for Movies (TV Series downloads are per-episode)
@@ -143,6 +148,7 @@ public struct DetailView: View {
                                         .frame(width: 48, height: 48)
                                         .background(RoundedRectangle(cornerRadius: 10).fill(Color.green.opacity(0.18)))
                                 }
+                                .macPlainButtonStyle()
                             } else if let dl = movieDl, dl.isActive {
                                 Button(action: {
                                     DownloadManager.shared.cancel(contentId: movieId)
@@ -158,6 +164,7 @@ public struct DetailView: View {
                                     .frame(width: 48, height: 48)
                                     .background(RoundedRectangle(cornerRadius: 10).fill(Color.white.opacity(0.15)))
                                 }
+                                .macPlainButtonStyle()
                             } else {
                                 Button(action: {
                                     enqueueMovieDownload()
@@ -168,6 +175,7 @@ public struct DetailView: View {
                                         .frame(width: 48, height: 48)
                                         .background(RoundedRectangle(cornerRadius: 10).fill(Color.white.opacity(0.15)))
                                 }
+                                .macPlainButtonStyle()
                             }
                         }
                     }
@@ -271,6 +279,7 @@ public struct DetailView: View {
                                                         Capsule().fill(viewModel.selectedSeasonNumber == season.seasonNumber ? Color.yellow : Color.white.opacity(0.15))
                                                     )
                                             }
+                                            .macPlainButtonStyle()
                                         }
                                     }
                                 }
@@ -445,9 +454,10 @@ public struct DetailView: View {
                 .padding()
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(white: 0.05).ignoresSafeArea())
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar(viewModel.isResolvingStream ? .hidden : .visible, for: .navigationBar)
+        .inlineNavigationBarTitleDisplayMode()
+        .navigationBarToolbarVisibility(viewModel.isResolvingStream ? .hidden : .visible)
         .overlay {
             ZStack {
                 if viewModel.isResolvingStream {
@@ -473,10 +483,9 @@ public struct DetailView: View {
             TurnstileVerificationSheet(challenge: challenge) { token in
                 viewModel.completeVerification(token: token)
             }
-            .presentationDetents([.medium])
-            .presentationDragIndicator(.visible)
+            .adaptiveMediumSheet(macWidth: 460, macHeight: 400)
         }
-        .fullScreenCover(isPresented: $isShowingPlayer) {
+        .playerFullScreenPresentation(isPresented: $isShowingPlayer) {
             if let playback = viewModel.resolvedPlayback {
                 PlayerView(
                     streamUrl: playback.hlsMasterUrl,

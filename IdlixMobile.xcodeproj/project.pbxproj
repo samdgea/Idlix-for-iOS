@@ -73,6 +73,75 @@
 		F4FBC10F4E5D18E2F0CBE7A3 /* SubtitlePickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24908D36A8C115164FCC42C5 /* SubtitlePickerSheet.swift */; };
 		F7038E4416B49D90C0B0B086 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCCA3DC067D00FFABC99E0F3 /* HomeView.swift */; };
 		FEF8B9A20DC1EFAC5E0E153D /* Endpoints.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0CE906A3D844949520F397B /* Endpoints.swift */; };
+		B00100010001000100010002 /* PlatformSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00100010001000100010001 /* PlatformSupport.swift */; };
+		B00100010001000100010007 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BC77CA57F7EF809CF5AB8A4 /* AppDelegate.swift */; };
+		B00100010001000100010008 /* IdlixMobileApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA503338B999FD0DD24A8379 /* IdlixMobileApp.swift */; };
+		B00100010001000100010009 /* AuthModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00300010001000100010002 /* AuthModels.swift */; };
+		B0010001000100010001000A /* KeychainHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00300010001000100010004 /* KeychainHelper.swift */; };
+		B0010001000100010001000B /* PersistentCookieStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00300010001000100010006 /* PersistentCookieStore.swift */; };
+		B0010001000100010001000C /* AuthSessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00300010001000100010008 /* AuthSessionStore.swift */; };
+		B0010001000100010001000D /* AuthRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00300010001000100010010 /* AuthRepository.swift */; };
+		B0010001000100010001000E /* AccountViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00300010001000100010012 /* AccountViewModel.swift */; };
+		B0010001000100010001000F /* AccountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00300010001000100010014 /* AccountView.swift */; };
+		B00100010001000100010010 /* CueRepositioner.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00300010001000100010016 /* CueRepositioner.swift */; };
+		B00100010001000100010011 /* PlayerAppearanceCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00300010001000100010018 /* PlayerAppearanceCardView.swift */; };
+		B00100010001000100010012 /* FlexibleSerializers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A3B4C5D6E7F8A9B0C1D2E3F /* FlexibleSerializers.swift */; };
+		B00100010001000100010013 /* Movie.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92DEFF6A60D682D76CA15632 /* Movie.swift */; };
+		B00100010001000100010014 /* OfflineDownloadItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6076AED0FAE771BFB98540BA /* OfflineDownloadItem.swift */; };
+		B00100010001000100010015 /* Playback.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67E6023D95643C78DEDCA725 /* Playback.swift */; };
+		B00100010001000100010016 /* Series.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33209B8A42B510D34550AE39 /* Series.swift */; };
+		B00100010001000100010017 /* Subtitle.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB593D90140918F0B84C8A08 /* Subtitle.swift */; };
+		B00100010001000100010018 /* WatchHistoryItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9762CA3910CBC7EB987E99EB /* WatchHistoryItem.swift */; };
+		B00100010001000100010019 /* ApiClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DE82D4BC24699DDF9D9F42F /* ApiClient.swift */; };
+		B0010001000100010001001A /* DoHResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 213C1A81E76241CB2E0B12A4 /* DoHResolver.swift */; };
+		B0010001000100010001001B /* Endpoints.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0CE906A3D844949520F397B /* Endpoints.swift */; };
+		B0010001000100010001001C /* IdlixAPIService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9476BE765647C3BB4B4FC73A /* IdlixAPIService.swift */; };
+		B0010001000100010001001D /* IdlixRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEC8BA78CE777CB41C26B73C /* IdlixRepository.swift */; };
+		B0010001000100010001001E /* MajorplayAPIService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8082EBAAD3F900F4AA5069D4 /* MajorplayAPIService.swift */; };
+		B0010001000100010001001F /* LocalHlsServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00100010001000100010012 /* LocalHlsServer.swift */; };
+		B00100010001000100010020 /* SubdlClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = C91D693CA0310D63DC778EE6 /* SubdlClient.swift */; };
+		B00100010001000100010021 /* DownloadStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 480DFA22E8C12BA9FA2F7DC0 /* DownloadStore.swift */; };
+		B00100010001000100010022 /* PlayerAppearanceStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48A11C2654E573FC56106C28 /* PlayerAppearanceStore.swift */; };
+		B00100010001000100010023 /* WatchHistoryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64FDE10838C0DD5D12C4AE48 /* WatchHistoryStore.swift */; };
+		B00100010001000100010024 /* CachedAsyncImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DA90F80B3E1E2DBDD778436 /* CachedAsyncImage.swift */; };
+		B00100010001000100010025 /* ColorMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 728359F02142C8A9EDCA2626 /* ColorMath.swift */; };
+		B00100010001000100010026 /* LocaleHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14C98A6306660412A83FE554 /* LocaleHelper.swift */; };
+		B00100010001000100010027 /* L10n.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00100010001000100010006 /* L10n.swift */; };
+		B00100010001000100010028 /* DetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B16EBE420F4788F6E7B99BA2 /* DetailView.swift */; };
+		B00100010001000100010029 /* DetailViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A08C6A3BFD7DAF47D1E5787B /* DetailViewModel.swift */; };
+		B0010001000100010001002A /* SubtitlePickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24908D36A8C115164FCC42C5 /* SubtitlePickerSheet.swift */; };
+		B0010001000100010001002B /* DownloadManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D0FE2509C2F0572714DEF12 /* DownloadManager.swift */; };
+		B0010001000100010001002C /* HlsPlaylistParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 371EDB2FE7473C357EF83E9C /* HlsPlaylistParser.swift */; };
+		B0010001000100010001002D /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCCA3DC067D00FFABC99E0F3 /* HomeView.swift */; };
+		B0010001000100010001002E /* HomeViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F13DF4C4C6511B373E5292E /* HomeViewModel.swift */; };
+		B0010001000100010001002F /* MovieCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8DED49BA39DC536D859D312 /* MovieCardView.swift */; };
+		B00100010001000100010030 /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C836008242BF8A5FC2E3FB53 /* LibraryView.swift */; };
+		B00100010001000100010031 /* MoviesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 693C98EE5789EEDCB0D7B644 /* MoviesView.swift */; };
+		B00100010001000100010032 /* MoviesViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCA35F2A91181F807D95B7B9 /* MoviesViewModel.swift */; };
+		B00100010001000100010033 /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E02CEEDF9EA1BC03A738978 /* MainTabView.swift */; };
+		B00100010001000100010034 /* PipManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D61B3EFDE049284B89F3032 /* PipManager.swift */; };
+		B00100010001000100010035 /* PlayerControlsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A84C67402A6EF6F9FEFE420 /* PlayerControlsView.swift */; };
+		B00100010001000100010036 /* PlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B12FF0C5D410E2EBF843D090 /* PlayerView.swift */; };
+		B00100010001000100010037 /* PlayerViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC7B75993667B32869281502 /* PlayerViewModel.swift */; };
+		B00100010001000100010038 /* SecureStreamLoadingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00200010001000100010002 /* SecureStreamLoadingView.swift */; };
+		B00100010001000100010039 /* TurnstileVerificationSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00200010001000100010004 /* TurnstileVerificationSheet.swift */; };
+		B0010001000100010001003A /* SubtitleOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57697E89E13E6BBCC5433A2F /* SubtitleOverlayView.swift */; };
+		B0010001000100010001003B /* SubtitleParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2C805502380FA745AC8CC1C /* SubtitleParser.swift */; };
+		B0010001000100010001003C /* SearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D86873880860B688E7DD038F /* SearchView.swift */; };
+		B0010001000100010001003D /* SearchViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 315A8D3B479DBBEDFC1035F0 /* SearchViewModel.swift */; };
+		B0010001000100010001003E /* SeriesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F66BB51B7160C11B32514323 /* SeriesView.swift */; };
+		B0010001000100010001003F /* SeriesViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37E7BDD7D969BF81511EEC35 /* SeriesViewModel.swift */; };
+		B00100010001000100010040 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9457D7F44A4574D054EFFB9 /* SettingsView.swift */; };
+		B00100010001000100010041 /* SubtitlePositionEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1786D291736FBA4893101F98 /* SubtitlePositionEditorView.swift */; };
+		B00100010001000100010042 /* PlatformSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00100010001000100010001 /* PlatformSupport.swift */; };
+		B00100010001000100010043 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F3970C98ACF7E9328C58EF70 /* Assets.xcassets */; };
+		B00100010001000100010044 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A00100010001000100010010 /* Localizable.xcstrings */; };
+		B00100010001000100010045 /* AVFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BD0C0B39EDCB3C8E54BB69B2 /* AVFoundation.framework */; };
+		B00100010001000100010046 /* AVKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 83BB32F5D1D5D3991D2BB043 /* AVKit.framework */; };
+		B00100010001000100010047 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E9A91C86B323C14F85CC2CF1 /* SwiftUI.framework */; };
+		B00100010001000100010048 /* Network.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8D322B95C00BE3023ADA32EE /* Network.framework */; };
+		B00100010001000100010049 /* MediaPlayer.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = EA093E8A454CC3CBDCA1695E /* MediaPlayer.framework */; };
+		B0010001000100010001004A /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B00100010001000100010006 /* WebKit.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -146,6 +215,11 @@
 		F66BB51B7160C11B32514323 /* SeriesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeriesView.swift; sourceTree = "<group>"; };
 		F9457D7F44A4574D054EFFB9 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		FC7B75993667B32869281502 /* PlayerViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerViewModel.swift; sourceTree = "<group>"; };
+		B00100010001000100010001 /* PlatformSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlatformSupport.swift; sourceTree = "<group>"; };
+		B00100010001000100010003 /* Info-macOS.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info-macOS.plist"; sourceTree = "<group>"; };
+		B00100010001000100010004 /* IdlixMac.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = IdlixMac.entitlements; sourceTree = "<group>"; };
+		B00100010001000100010005 /* Idlix.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Idlix.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B00100010001000100010006 /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -158,6 +232,19 @@
 				1D9AE56CA648153F887120FE /* SwiftUI.framework in Frameworks */,
 				5BC66FAEFE40F5B3E3105680 /* Network.framework in Frameworks */,
 				B27D89A70FB6A69A97295123 /* MediaPlayer.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B0010001000100010001004D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B00100010001000100010045 /* AVFoundation.framework in Frameworks */,
+				B00100010001000100010046 /* AVKit.framework in Frameworks */,
+				B00100010001000100010047 /* SwiftUI.framework in Frameworks */,
+				B00100010001000100010048 /* Network.framework in Frameworks */,
+				B00100010001000100010049 /* MediaPlayer.framework in Frameworks */,
+				B0010001000100010001004A /* WebKit.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -226,6 +313,7 @@
 			isa = PBXGroup;
 			children = (
 				84337AD8D27FCD69AF2C4FC2 /* IdlixMobile.app */,
+				B00100010001000100010005 /* Idlix.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -278,6 +366,7 @@
 				E9A91C86B323C14F85CC2CF1 /* SwiftUI.framework */,
 				8D322B95C00BE3023ADA32EE /* Network.framework */,
 				EA093E8A454CC3CBDCA1695E /* MediaPlayer.framework */,
+				B00100010001000100010006 /* WebKit.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -347,6 +436,7 @@
 				728359F02142C8A9EDCA2626 /* ColorMath.swift */,
 				14C98A6306660412A83FE554 /* LocaleHelper.swift */,
 				A00100010001000100010006 /* L10n.swift */,
+				B00100010001000100010001 /* PlatformSupport.swift */,
 			);
 			path = Utils;
 			sourceTree = "<group>";
@@ -393,6 +483,8 @@
 				984D844B917CCD4C29DE2A97 /* Features */,
 				887A6F90336FF23D95C3914B /* Resources */,
 				81E7B985C0925E14E5DC420D /* Info.plist */,
+				B00100010001000100010003 /* Info-macOS.plist */,
+				B00100010001000100010004 /* IdlixMac.entitlements */,
 			);
 			path = IdlixMobile;
 			sourceTree = "<group>";
@@ -434,6 +526,23 @@
 			productReference = 84337AD8D27FCD69AF2C4FC2 /* IdlixMobile.app */;
 			productType = "com.apple.product-type.application";
 		};
+		B0010001000100010001004B /* IdlixMac */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B0010001000100010001004F /* Build configuration list for PBXNativeTarget "IdlixMac" */;
+			buildPhases = (
+				B0010001000100010001004C /* Sources */,
+				B0010001000100010001004D /* Frameworks */,
+				B0010001000100010001004E /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = IdlixMac;
+			productName = Idlix;
+			productReference = B00100010001000100010005 /* Idlix.app */;
+			productType = "com.apple.product-type.application";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -444,6 +553,10 @@
 				LastUpgradeCheck = 2720;
 				TargetAttributes = {
 					5B24417A821C38C499DA3EAF = {
+						CreatedOnToolsVersion = 27.2;
+						ProvisioningStyle = Automatic;
+					};
+					B0010001000100010001004B = {
 						CreatedOnToolsVersion = 27.2;
 						ProvisioningStyle = Automatic;
 					};
@@ -464,6 +577,7 @@
 			projectRoot = "";
 			targets = (
 				5B24417A821C38C499DA3EAF /* IdlixMobile */,
+				B0010001000100010001004B /* IdlixMac */,
 			);
 		};
 /* End PBXProject section */
@@ -475,6 +589,15 @@
 			files = (
 				4FEF7E458545F2D9666E728E /* Assets.xcassets in Resources */,
 				A00100010001000100010009 /* Localizable.xcstrings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B0010001000100010001004E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B00100010001000100010043 /* Assets.xcassets in Resources */,
+				B00100010001000100010044 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -518,6 +641,7 @@
 				2EEBEC8103B11F294A9E982F /* ColorMath.swift in Sources */,
 				B3D5226785BBD530861B9A8F /* LocaleHelper.swift in Sources */,
 				A00100010001000100010005 /* L10n.swift in Sources */,
+				B00100010001000100010002 /* PlatformSupport.swift in Sources */,
 				09C08D1554157A094F4E1596 /* DetailView.swift in Sources */,
 				5A3A0635387C12273CF5ED6D /* DetailViewModel.swift in Sources */,
 				F4FBC10F4E5D18E2F0CBE7A3 /* SubtitlePickerSheet.swift in Sources */,
@@ -544,6 +668,73 @@
 				6A5052CD122D60792FA886EF /* SeriesViewModel.swift in Sources */,
 				691E6A3EF5FDA5C7148BBEBF /* SettingsView.swift in Sources */,
 				E114F84930DBFFF42CEAF966 /* SubtitlePositionEditorView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B0010001000100010001004C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B00100010001000100010007 /* AppDelegate.swift in Sources */,
+				B00100010001000100010008 /* IdlixMobileApp.swift in Sources */,
+				B00100010001000100010009 /* AuthModels.swift in Sources */,
+				B0010001000100010001000A /* KeychainHelper.swift in Sources */,
+				B0010001000100010001000B /* PersistentCookieStore.swift in Sources */,
+				B0010001000100010001000C /* AuthSessionStore.swift in Sources */,
+				B0010001000100010001000D /* AuthRepository.swift in Sources */,
+				B0010001000100010001000E /* AccountViewModel.swift in Sources */,
+				B0010001000100010001000F /* AccountView.swift in Sources */,
+				B00100010001000100010010 /* CueRepositioner.swift in Sources */,
+				B00100010001000100010011 /* PlayerAppearanceCardView.swift in Sources */,
+				B00100010001000100010012 /* FlexibleSerializers.swift in Sources */,
+				B00100010001000100010013 /* Movie.swift in Sources */,
+				B00100010001000100010014 /* OfflineDownloadItem.swift in Sources */,
+				B00100010001000100010015 /* Playback.swift in Sources */,
+				B00100010001000100010016 /* Series.swift in Sources */,
+				B00100010001000100010017 /* Subtitle.swift in Sources */,
+				B00100010001000100010018 /* WatchHistoryItem.swift in Sources */,
+				B00100010001000100010019 /* ApiClient.swift in Sources */,
+				B0010001000100010001001A /* DoHResolver.swift in Sources */,
+				B0010001000100010001001B /* Endpoints.swift in Sources */,
+				B0010001000100010001001C /* IdlixAPIService.swift in Sources */,
+				B0010001000100010001001D /* IdlixRepository.swift in Sources */,
+				B0010001000100010001001E /* MajorplayAPIService.swift in Sources */,
+				B0010001000100010001001F /* LocalHlsServer.swift in Sources */,
+				B00100010001000100010020 /* SubdlClient.swift in Sources */,
+				B00100010001000100010021 /* DownloadStore.swift in Sources */,
+				B00100010001000100010022 /* PlayerAppearanceStore.swift in Sources */,
+				B00100010001000100010023 /* WatchHistoryStore.swift in Sources */,
+				B00100010001000100010024 /* CachedAsyncImage.swift in Sources */,
+				B00100010001000100010025 /* ColorMath.swift in Sources */,
+				B00100010001000100010026 /* LocaleHelper.swift in Sources */,
+				B00100010001000100010027 /* L10n.swift in Sources */,
+				B00100010001000100010028 /* DetailView.swift in Sources */,
+				B00100010001000100010029 /* DetailViewModel.swift in Sources */,
+				B0010001000100010001002A /* SubtitlePickerSheet.swift in Sources */,
+				B0010001000100010001002B /* DownloadManager.swift in Sources */,
+				B0010001000100010001002C /* HlsPlaylistParser.swift in Sources */,
+				B0010001000100010001002D /* HomeView.swift in Sources */,
+				B0010001000100010001002E /* HomeViewModel.swift in Sources */,
+				B0010001000100010001002F /* MovieCardView.swift in Sources */,
+				B00100010001000100010030 /* LibraryView.swift in Sources */,
+				B00100010001000100010031 /* MoviesView.swift in Sources */,
+				B00100010001000100010032 /* MoviesViewModel.swift in Sources */,
+				B00100010001000100010033 /* MainTabView.swift in Sources */,
+				B00100010001000100010034 /* PipManager.swift in Sources */,
+				B00100010001000100010035 /* PlayerControlsView.swift in Sources */,
+				B00100010001000100010036 /* PlayerView.swift in Sources */,
+				B00100010001000100010037 /* PlayerViewModel.swift in Sources */,
+				B00100010001000100010038 /* SecureStreamLoadingView.swift in Sources */,
+				B00100010001000100010039 /* TurnstileVerificationSheet.swift in Sources */,
+				B0010001000100010001003A /* SubtitleOverlayView.swift in Sources */,
+				B0010001000100010001003B /* SubtitleParser.swift in Sources */,
+				B0010001000100010001003C /* SearchView.swift in Sources */,
+				B0010001000100010001003D /* SearchViewModel.swift in Sources */,
+				B0010001000100010001003E /* SeriesView.swift in Sources */,
+				B0010001000100010001003F /* SeriesViewModel.swift in Sources */,
+				B00100010001000100010040 /* SettingsView.swift in Sources */,
+				B00100010001000100010041 /* SubtitlePositionEditorView.swift in Sources */,
+				B00100010001000100010042 /* PlatformSupport.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -643,6 +834,62 @@
 			};
 			name = Debug;
 		};
+		B00100010001000100010050 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = IdlixMobile/IdlixMac.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 5;
+				DEVELOPMENT_TEAM = H24SK5ZNNS;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "IdlixMobile/Info-macOS.plist";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0.4;
+				PRODUCT_BUNDLE_IDENTIFIER = com.idlix.mobile.macos;
+				PRODUCT_MODULE_NAME = IdlixMac;
+				PRODUCT_NAME = Idlix;
+				SDKROOT = macosx;
+				SUPPORTED_PLATFORMS = macosx;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		B00100010001000100010051 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = IdlixMobile/IdlixMac.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 5;
+				DEVELOPMENT_TEAM = H24SK5ZNNS;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "IdlixMobile/Info-macOS.plist";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0.4;
+				PRODUCT_BUNDLE_IDENTIFIER = com.idlix.mobile.macos;
+				PRODUCT_MODULE_NAME = IdlixMac;
+				PRODUCT_NAME = Idlix;
+				SDKROOT = macosx;
+				SUPPORTED_PLATFORMS = macosx;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -660,6 +907,15 @@
 			buildConfigurations = (
 				CC915C52A649A6635895EBD4 /* Debug */,
 				01628F7117E4A6A448B1C4B4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B0010001000100010001004F /* Build configuration list for PBXNativeTarget "IdlixMac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B00100010001000100010050 /* Debug */,
+				B00100010001000100010051 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

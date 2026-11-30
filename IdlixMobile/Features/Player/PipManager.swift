@@ -19,12 +19,14 @@ public final class PipManager: NSObject, ObservableObject, AVPictureInPictureCon
     }
 
     private func setupAudioSession() {
+        #if os(iOS)
         do {
             try AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
             try AVAudioSession.sharedInstance().setActive(true)
         } catch {
             print("Failed to set audio session for PiP: \(error)")
         }
+        #endif
     }
 
     public func setup(with playerLayer: AVPlayerLayer) {
@@ -38,7 +40,9 @@ public final class PipManager: NSObject, ObservableObject, AVPictureInPictureCon
 
         let controller = AVPictureInPictureController(playerLayer: playerLayer)
         controller?.delegate = self
+        #if os(iOS)
         controller?.canStartPictureInPictureAutomaticallyFromInline = true
+        #endif
         pipController = controller
         isPipPossible = controller?.isPictureInPicturePossible ?? false
 

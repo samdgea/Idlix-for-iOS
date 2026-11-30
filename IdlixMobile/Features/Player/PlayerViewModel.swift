@@ -25,6 +25,8 @@ public final class PlayerViewModel: ObservableObject {
     @Published public var isShowingSubtitlePicker: Bool = false
     @Published public var selectedSubtitle: SubtitleTrack?
     @Published public var cues: [SubtitleCue] = []
+    @Published public var volume: Float = 1.0
+    @Published public var isMuted: Bool = false
     public private(set) var isOfflinePlayback: Bool = false
 
     private var timeObserverToken: Any?
@@ -70,8 +72,10 @@ public final class PlayerViewModel: ObservableObject {
             _ = LocalHlsServer.shared.restart()
         }
 
+        #if os(iOS)
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback, options: [])
         try? AVAudioSession.sharedInstance().setActive(true)
+        #endif
 
         let playbackUrl: URL?
         let trimmedUrl = streamUrl.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -146,6 +150,8 @@ public final class PlayerViewModel: ObservableObject {
         let avPlayer = AVPlayer(playerItem: item)
         avPlayer.automaticallyWaitsToMinimizeStalling = !isOffline
         avPlayer.appliesMediaSelectionCriteriaAutomatically = false
+        avPlayer.volume = volume
+        avPlayer.isMuted = isMuted
         self.userPaused = false
         self.isPlaying = false
         self.player = avPlayer
@@ -321,6 +327,25 @@ public final class PlayerViewModel: ObservableObject {
         }
     }
 
+    public func setVolume(_ newVolume: Float) {
+        let clamped = min(max(newVolume, 0.0), 1.0)
+        volume = clamped
+        if clamped > 0 && isMuted {
+            isMuted = false
+            player?.isMuted = false
+        }
+        player?.volume = clamped
+    }
+
+    public func adjustVolume(delta: Float) {
+        setVolume(volume + delta)
+    }
+
+    public func toggleMute() {
+        isMuted.toggle()
+        player?.isMuted = isMuted
+    }
+
     public func selectAndLoadSubtitle(_ sub: SubtitleTrack?) {
         if let sub, !availableSubtitles.contains(where: { $0.id == sub.id }) {
             availableSubtitles.append(sub)
@@ -379,13 +404,19 @@ public final class PlayerViewModel: ObservableObject {
         }
 
         var request = URLRequest(url: primaryUrl)
-        request.setValue("Mozilla/5.0 (iPhone; Idlix-iOS)", forHTTPHeaderField: "User-Agent")
+
+        #if os(macOS)
+            let userAgent = "Mozilla/5.0 (Macintosh; Idlix-macOS)"
+        #else
+            let userAgent = "Mozilla/5.0 (iPhone; Idlix-iOS)"
+        #endif
+
+        request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
         let (data, response) = try await ApiClient.shared.session.data(for: request)
 
-        if let httpResp = response as? HTTPURLResponse, !(200...299).contains(httpResp.statusCode) {
             if primaryUrlString != urlString, let originalUrl = URL(string: urlString) {
                 var fallbackReq = URLRequest(url: originalUrl)
-                fallbackReq.setValue("Mozilla/5.0 (iPhone; Idlix-iOS)", forHTTPHeaderField: "User-Agent")
+                fallbackReq.setValue(subUserAgent, forHTTPHeaderField: "User-Agent")
                 let (fallbackData, fallbackResp) = try await ApiClient.shared.session.data(for: fallbackReq)
                 if let fbHttp = fallbackResp as? HTTPURLResponse, (200...299).contains(fbHttp.statusCode) {
                     return fallbackData

@@ -41,6 +41,13 @@ public struct LibraryView: View {
                                 }
                                 .buttonStyle(.plain)
                                 .listRowBackground(Color(white: 0.08))
+                                .contextMenu {
+                                    Button(role: .destructive) {
+                                        historyStore.remove(contentId: item.contentId)
+                                    } label: {
+                                        Label("Hapus", systemImage: "trash")
+                                    }
+                                }
                             }
                             .onDelete { indices in
                                 for idx in indices {
@@ -50,6 +57,9 @@ public struct LibraryView: View {
                             }
                         }
                         .listStyle(.plain)
+                        #if os(macOS)
+                        .scrollContentBackground(.hidden)
+                        #endif
                     }
                 } else {
                     // Offline Downloads Tab
@@ -72,6 +82,13 @@ public struct LibraryView: View {
                                     }
                                 )
                                 .listRowBackground(Color(white: 0.08))
+                                .contextMenu {
+                                    Button(role: .destructive) {
+                                        downloadStore.remove(contentId: download.contentId)
+                                    } label: {
+                                        Label("Hapus", systemImage: "trash")
+                                    }
+                                }
                             }
                             .onDelete { indices in
                                 for idx in indices {
@@ -81,15 +98,20 @@ public struct LibraryView: View {
                             }
                         }
                         .listStyle(.plain)
+                        #if os(macOS)
+                        .scrollContentBackground(.hidden)
+                        #endif
                     }
                 }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color(white: 0.05).ignoresSafeArea())
             .navigationTitle(L10n.myLibrary)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar(playbackLauncher.isResolving ? .hidden : .visible, for: .navigationBar)
+            .inlineNavigationBarTitleDisplayMode()
+            .navigationBarToolbarVisibility(playbackLauncher.isResolving ? .hidden : .visible)
             .directPlaybackPresenter(launcher: playbackLauncher)
             .toolbar {
+                #if os(iOS)
                 ToolbarItem(placement: .navigationBarTrailing) {
                     HStack(spacing: 14) {
                         if (selectedTab == 0 && !historyStore.historyItems.isEmpty) ||
@@ -112,8 +134,23 @@ public struct LibraryView: View {
                         }
                     }
                 }
+                #elseif os(macOS)
+                ToolbarItem(placement: .primaryAction) {
+                    if (selectedTab == 0 && !historyStore.historyItems.isEmpty) ||
+                        (selectedTab == 1 && !downloadStore.downloads.isEmpty) {
+                        Button(L10n.clearAll, role: .destructive) {
+                            if selectedTab == 0 {
+                                historyStore.clearAll()
+                            } else {
+                                downloadStore.clearAll()
+                            }
+                        }
+                        .foregroundColor(.red)
+                    }
+                }
+                #endif
             }
-            .fullScreenCover(item: $offlinePlaybackItem) { item in
+            .playerFullScreenPresentation(item: $offlinePlaybackItem) { item in
                 if let offlineUrl = LocalHlsServer.shared.offlineUrl(for: item.contentId)?.absoluteString {
                     PlayerView(
                         streamUrl: offlineUrl,

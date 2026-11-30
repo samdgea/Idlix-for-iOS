@@ -1,11 +1,15 @@
 import SwiftUI
-import UIKit
 import Combine
+#if os(iOS)
+import UIKit
+#elseif os(macOS)
+import AppKit
+#endif
 
 public final class ImageCacheManager: @unchecked Sendable {
     public static let shared = ImageCacheManager()
 
-    private let memoryCache = NSCache<NSString, UIImage>()
+    private let memoryCache = NSCache<NSString, PlatformImage>()
     private let fileManager = FileManager.default
     private let diskCacheURL: URL
 
@@ -24,14 +28,14 @@ public final class ImageCacheManager: @unchecked Sendable {
         return String(format: "%016lx", hash)
     }
 
-    public func get(forKey key: String) -> UIImage? {
+    public func get(forKey key: String) -> PlatformImage? {
         if let memoryImage = memoryCache.object(forKey: key as NSString) {
             return memoryImage
         }
 
         let fileURL = diskCacheURL.appendingPathComponent(diskKey(for: key))
         guard let data = try? Data(contentsOf: fileURL),
-              let diskImage = UIImage(data: data) else {
+              let diskImage = PlatformImage(data: data) else {
             return nil
         }
 
@@ -39,13 +43,13 @@ public final class ImageCacheManager: @unchecked Sendable {
         return diskImage
     }
 
-    public func set(_ image: UIImage, forKey key: String) {
+    public func set(_ image: PlatformImage, forKey key: String, rawData: Data? = nil) {
         memoryCache.setObject(image, forKey: key as NSString)
 
         Task(priority: .background) { [weak self] in
             guard let self = self else { return }
             let fileURL = self.diskCacheURL.appendingPathComponent(self.diskKey(for: key))
-            if let data = image.jpegData(compressionQuality: 0.85) {
+            if let data = rawData ?? image.jpegEncodedData(compressionQuality: 0.85) {
                 try? data.write(to: fileURL)
             }
         }
@@ -60,7 +64,7 @@ public final class ImageCacheManager: @unchecked Sendable {
 
 @MainActor
 public final class ImageLoader: ObservableObject {
-    @Published public var image: UIImage?
+    @Published public var image: PlatformImage?
     @Published public var isLoading: Bool = false
 
     public func load(from urlString: String?) {
@@ -78,12 +82,12 @@ public final class ImageLoader: ObservableObject {
             do {
                 let (data, response) = try await URLSession.shared.data(from: url)
                 guard (response as? HTTPURLResponse)?.statusCode == 200,
-                      let downloaded = UIImage(data: data) else {
+                      let downloaded = PlatformImage(data: data) else {
                     await MainActor.run { self.isLoading = false }
                     return
                 }
 
-                ImageCacheManager.shared.set(downloaded, forKey: urlString)
+                ImageCacheManager.shared.set(downloaded, forKey: urlString, rawData: data)
                 await MainActor.run {
                     self.image = downloaded
                     self.isLoading = false
@@ -117,7 +121,7 @@ public struct CachedAsyncImage<Content: View, Placeholder: View>: View {
     public var body: some View {
         Group {
             if let image = loader.image {
-                content(Image(uiImage: image))
+                content(Image(platformImage: image))
             } else {
                 placeholder()
             }

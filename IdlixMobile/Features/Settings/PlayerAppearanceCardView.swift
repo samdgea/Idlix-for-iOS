@@ -225,7 +225,7 @@ public struct PlayerAppearanceCardView: View {
         .onAppear {
             syncColorPickers()
         }
-        .fullScreenCover(isPresented: $isShowingPositionEditor) {
+        .editorFullScreenPresentation(isPresented: $isShowingPositionEditor) {
             NavigationStack {
                 SubtitlePositionEditorView()
             }

@@ -3,11 +3,19 @@ import SwiftUI
 public struct MoviesView: View {
     @StateObject private var viewModel = MoviesViewModel()
 
+    #if os(macOS)
+    private let columns = [
+        GridItem(.adaptive(minimum: 150, maximum: 180), spacing: 18)
+    ]
+    private let cardWidth: CGFloat = 150
+    #else
     private let columns = [
         GridItem(.flexible(), spacing: 12),
         GridItem(.flexible(), spacing: 12),
         GridItem(.flexible(), spacing: 12)
     ]
+    private let cardWidth: CGFloat = 110
+    #endif
 
     public init() {}
 
@@ -80,6 +88,7 @@ public struct MoviesView: View {
                             .padding(.vertical, 8)
                             .background(RoundedRectangle(cornerRadius: 8).fill(Color.yellow))
                         }
+                        .macPlainButtonStyle()
                     }
                     Spacer()
                 } else {
@@ -92,9 +101,10 @@ public struct MoviesView: View {
                                         posterUrl: movie.posterUrl,
                                         rating: movie.rating,
                                         year: movie.year,
-                                        width: 110
+                                        width: cardWidth
                                     )
                                 }
+                                .macPlainButtonStyle()
                                 .onAppear {
                                     if movie.id == viewModel.movies.last?.id {
                                         Task {
@@ -117,9 +127,23 @@ public struct MoviesView: View {
                     }
                 }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color(white: 0.05).ignoresSafeArea())
             .navigationTitle(L10n.movies)
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationBarTitleDisplayMode()
+            #if os(macOS)
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        Task { await viewModel.loadInitial() }
+                    } label: {
+                        Image(systemName: "arrow.clockwise")
+                    }
+                    .help("Refresh")
+                    .keyboardShortcut("r", modifiers: .command)
+                }
+            }
+            #endif
             .task {
                 if viewModel.movies.isEmpty {
                     await viewModel.loadInitial()
@@ -145,6 +169,7 @@ public struct SortChip: View {
                     Capsule().fill(isSelected ? Color.yellow : Color.white.opacity(0.12))
                 )
         }
+        .macPlainButtonStyle()
     }
 }
 
@@ -164,5 +189,6 @@ public struct GenrePill: View {
                     Capsule().fill(isSelected ? Color.yellow : Color.white.opacity(0.1))
                 )
         }
+        .macPlainButtonStyle()
     }
 }

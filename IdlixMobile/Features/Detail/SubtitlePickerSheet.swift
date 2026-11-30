@@ -56,7 +56,7 @@ public struct SubtitlePickerSheet: View {
                 }
             }
             .navigationTitle(L10n.audioAndSubtitles)
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationBarTitleDisplayMode()
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(L10n.done) {
@@ -73,7 +73,7 @@ public struct SubtitlePickerSheet: View {
                 subdlQuery = cleaned.isEmpty ? contentTitle : cleaned
             }
         }
-        .presentationDetents([.medium, .large])
+        .adaptiveMediumLargeSheet(macWidth: 520, macHeight: 580)
     }
 
     private var tracksList: some View {

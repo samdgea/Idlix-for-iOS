@@ -1,11 +1,11 @@
-# Idlix for iOS
+# Idlix for iOS & macOS
 
-[![Platform](https://img.shields.io/badge/Platform-iOS-000000?logo=apple)](https://developer.apple.com/ios/)
+[![Platform](https://img.shields.io/badge/Platform-iOS%20%7C%20macOS-000000?logo=apple)](https://developer.apple.com/)
 [![Language](https://img.shields.io/badge/Swift-5-F05138?logo=swift&logoColor=white)](https://swift.org/)
 [![UI](https://img.shields.io/badge/UI-SwiftUI-0A84FF?logo=swift&logoColor=white)](https://developer.apple.com/xcode/swiftui/)
-[![Version](https://img.shields.io/badge/Version-1.0.3-yellow)](#)
+[![Version](https://img.shields.io/badge/Version-1.0.4-yellow)](#)
 
-Aplikasi klien **IDLIX** native untuk **iPhone** yang dibangun menggunakan **Swift** dan **SwiftUI** tanpa dependensi pihak ketiga (*zero external dependencies*).
+Aplikasi klien **IDLIX** native untuk **iPhone/iPad (iOS)** dan **Mac (macOS)** yang dibangun menggunakan **Swift** dan **SwiftUI** tanpa dependensi pihak ketiga (*zero external dependencies*).
 
 > **Parent Repository:** Repository ini merupakan hasil **porting** ke platform iOS dari Parent Repository versi Android TV & Mobile: **[samdgea/idlix-androidtv](https://github.com/samdgea/idlix-androidtv)**.
 
@@ -14,12 +14,14 @@ Aplikasi klien **IDLIX** native untuk **iPhone** yang dibangun menggunakan **Swi
 ## Fitur Utama
 
 - **Eksplorasi Katalog Lengkap**
-  - Navigasi 5 tab utama: **Home**, **Movies**, **Series**, **Search**, dan **Library**.
+  - **iOS**: Navigasi 5 tab utama (**Home**, **Movies**, **Series**, **Search**, dan **Library**).
+  - **macOS**: Navigasi sidebar native (`NavigationSplitView`) dengan grid responsif, efek hover desktop, tombol refresh (`⌘R`), serta jendela **Settings** (`⌘,`).
   - Halaman detail film & serial lengkap dengan informasi episode, sinopsis, rating, dan pemilih subtitle.
 - **Pemutar Video Native (`AVFoundation` / `AVKit`)**
   - **Local HLS Reverse Proxy Server (`LocalHlsServer`)** menggunakan framework `Network` untuk menangani streaming HLS secara lokal dengan header, origin, dan cookie yang konsisten.
-  - **Picture-in-Picture (PiP)** lengkap dengan dukungan tampilan subtitle WebVTT saat mode PiP aktif.
-  - **Kontrol Gestur**: double-tap kiri/kanan untuk seek `-10 detik` / `+10 detik`, gestur vertikal di sisi kiri untuk kecerahan (*brightness*), dan sisi kanan untuk volume.
+  - **Picture-in-Picture (PiP)** lengkap dengan dukungan tampilan subtitle WebVTT saat mode PiP aktif (iOS & macOS).
+  - **Kontrol Gestur (iOS)**: double-tap kiri/kanan untuk seek `-10 detik` / `+10 detik`, gestur vertikal di sisi kiri untuk kecerahan (*brightness*), dan sisi kanan untuk volume.
+  - **Kontrol Desktop & Pintasan Keyboard (macOS)**: auto-hide HUD saat kursor bergerak, kontrol volume inline, double-click untuk fullscreen native macOS, serta pintasan keyboard `Space` (Play/Pause), `←`/`→` (Seek ±10d), `↑`/`↓` (Volume), `M` (Mute), `F` (Fullscreen), `P` (PiP), `C` (Subtitle), dan `Esc` (Keluar Fullscreen / Tutup Player).
   - Mendukung orientasi **Portrait & Landscape** (iPhone) serta pemutaran audio di latar belakang (*background audio*).
   - Penanganan verifikasi **Cloudflare Turnstile** langsung di dalam aplikasi (`TurnstileVerificationSheet`) saat dibutuhkan oleh stream.
 - **Subtitle & Kustomisasi Tampilan**
@@ -43,7 +45,7 @@ Aplikasi klien **IDLIX** native untuk **iPhone** yang dibangun menggunakan **Swi
 
 Proyek ini dibangun 100% menggunakan framework bawaan Apple:
 
-- **UI**: `SwiftUI`, `UIKit`
+- **UI**: `SwiftUI`, `UIKit` (iOS), `AppKit` (macOS)
 - **Media & Streaming**: `AVFoundation`, `AVKit`, `Network` (`NWListener`)
 - **Keamanan & Penyimpanan**: `Security` (Keychain), `UserDefaults`, `FileManager`
 - **Web & Concurrency**: `WebKit`, `Combine`, Swift Concurrency (`async/await`, `actor`)
@@ -82,8 +84,8 @@ Proyek ini dibangun 100% menggunakan framework bawaan Apple:
 ## Prasyarat & Cara Build
 
 ### Prasyarat
-- **macOS** dengan **Xcode** yang mendukung iOS SDK sesuai konfigurasi proyek (`IPHONEOS_DEPLOYMENT_TARGET = 26.0`, Swift 5).
-- Perangkat iPhone atau iOS Simulator.
+- **macOS 14.0+** dengan **Xcode** yang mendukung iOS & macOS SDK (`IPHONEOS_DEPLOYMENT_TARGET = 26.0`, `MACOSX_DEPLOYMENT_TARGET = 14.0`, Swift 5).
+- Perangkat iPhone, iOS Simulator, atau Mac (Apple Silicon & Intel Universal).
 
 ### Menjalankan via Xcode
 1. Clone repository ini:
@@ -95,11 +97,31 @@ Proyek ini dibangun 100% menggunakan framework bawaan Apple:
    ```bash
    open IdlixMobile.xcodeproj
    ```
-3. Pilih scheme **`IdlixMobile`**.
-4. (Opsional untuk perangkat fisik) Masuk ke tab **Signing & Capabilities** pada target `IdlixMobile`, lalu pilih **Development Team** Anda dan sesuaikan **Bundle Identifier** bila diperlukan (default: `com.idlix.mobile.ios`).
+3. Pilih scheme sesuai target:
+   - **`IdlixMobile`** untuk iOS (iPhone / iOS Simulator).
+   - **`IdlixMac`** untuk macOS (menghasilkan aplikasi native **`Idlix.app`**).
+4. (Opsional untuk perangkat fisik / distribusi) Masuk ke tab **Signing & Capabilities** pada target terkait, lalu pilih **Development Team** Anda dan sesuaikan **Bundle Identifier** bila diperlukan (iOS: `com.idlix.mobile.ios`, macOS: `com.idlix.mobile.macos`).
 5. Tekan **`⌘ + R`** untuk build dan menjalankan aplikasi.
 
 ### Build via Command Line (`xcodebuild`)
+
+**macOS (`.app` Universal arm64 + x86_64):**
+```bash
+xcodebuild \
+  -project IdlixMobile.xcodeproj \
+  -scheme IdlixMac \
+  -configuration Release \
+  -destination 'platform=macOS' \
+  -derivedDataPath ./DerivedData \
+  CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="-" DEVELOPMENT_TEAM="" \
+  build
+
+# Salin hasil Idlix.app ke dist/Idlix.app
+mkdir -p dist && rm -rf dist/Idlix.app
+ditto DerivedData/Build/Products/Release/Idlix.app dist/Idlix.app
+```
+
+**iOS Simulator:**
 ```bash
 xcodebuild \
   -project IdlixMobile.xcodeproj \

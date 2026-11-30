@@ -240,6 +240,7 @@ public struct SecureStreamLoadingView: View {
                             .overlay(Capsule().stroke(Color.white.opacity(0.18), lineWidth: 1))
                     )
                 }
+                .macPlainButtonStyle()
                 .padding(.bottom, 36)
             }
         }

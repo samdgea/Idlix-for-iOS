@@ -1,5 +1,7 @@
 import SwiftUI
+#if os(iOS)
 import UIKit
+#endif
 
 public struct SubtitlePositionEditorView: View {
     @ObservedObject private var appearanceStore = PlayerAppearanceStore.shared
@@ -47,6 +49,7 @@ public struct SubtitlePositionEditorView: View {
                         .font(.subheadline.weight(.semibold))
                         .foregroundColor(.white)
                     }
+                    .macPlainButtonStyle()
 
                     Spacer()
 
@@ -77,6 +80,7 @@ public struct SubtitlePositionEditorView: View {
                             .padding(.vertical, 6)
                             .background(Capsule().fill(Color.yellow))
                     }
+                    .macPlainButtonStyle()
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 8)
@@ -187,6 +191,7 @@ public struct SubtitlePositionEditorView: View {
                         .padding(.vertical, 8)
                         .background(Capsule().fill(Color.white.opacity(0.15)))
                     }
+                    .macPlainButtonStyle()
 
                     Button {
                         posX = PlayerAppearance.defaultPosX
@@ -202,26 +207,54 @@ public struct SubtitlePositionEditorView: View {
                         .padding(.vertical, 8)
                         .background(Capsule().fill(Color.white.opacity(0.15)))
                     }
+                    .macPlainButtonStyle()
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 10)
             }
         }
         .navigationBarBackButtonHidden(true)
-        .toolbar(.hidden, for: .navigationBar)
+        .navigationBarToolbarVisibility(.hidden)
         .interactiveDismissDisabled(isDirty)
+        #if os(macOS)
+        .focusable()
+        .onKeyPress(.leftArrow) {
+            nudge(dx: -nudgeStep, dy: 0, snapCenter: false)
+            return .handled
+        }
+        .onKeyPress(.rightArrow) {
+            nudge(dx: nudgeStep, dy: 0, snapCenter: false)
+            return .handled
+        }
+        .onKeyPress(.upArrow) {
+            nudge(dx: 0, dy: -nudgeStep, snapCenter: false)
+            return .handled
+        }
+        .onKeyPress(.downArrow) {
+            nudge(dx: 0, dy: nudgeStep, snapCenter: false)
+            return .handled
+        }
+        .onKeyPress(.escape) {
+            handleBackAttempt()
+            return .handled
+        }
+        #endif
         .onAppear {
             let current = appearanceStore.appearance
             posX = SafeBounds.clampX(current.subtitlePosX)
             posY = SafeBounds.clampY(current.subtitlePosY, for: current.subtitleSize)
             initialX = posX
             initialY = posY
+            #if os(iOS)
             AppDelegate.setOrientation(.landscape)
+            #endif
         }
         .onDisappear {
+            #if os(iOS)
             if restoreOrientationOnDisappear {
                 AppDelegate.restoreDefaultOrientation(preferPortrait: true)
             }
+            #endif
         }
         .alert(L10n.discardChangesTitle, isPresented: $showDiscardAlert) {
             Button(L10n.save) {
@@ -271,5 +304,6 @@ public struct SubtitlePositionEditorView: View {
                 .frame(width: 34, height: 34)
                 .background(Circle().fill(Color.white.opacity(0.16)))
         }
+        .macPlainButtonStyle()
     }
 }

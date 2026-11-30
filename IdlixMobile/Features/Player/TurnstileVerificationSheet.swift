@@ -1,5 +1,10 @@
 import SwiftUI
 import WebKit
+#if os(iOS)
+import UIKit
+#elseif os(macOS)
+import AppKit
+#endif
 
 public struct TurnstileVerificationSheet: View {
     public let challenge: PlaybackVerificationChallenge
@@ -105,6 +110,7 @@ public struct TurnstileVerificationSheet: View {
                             .frame(height: 44)
                             .background(RoundedRectangle(cornerRadius: 10).fill(Color.yellow))
                         }
+                        .macPlainButtonStyle()
 
                         Button(action: {
                             finishOnce(with: nil)
@@ -116,13 +122,14 @@ public struct TurnstileVerificationSheet: View {
                                 .frame(height: 44)
                                 .background(RoundedRectangle(cornerRadius: 10).fill(Color.white.opacity(0.14)))
                         }
+                        .macPlainButtonStyle()
                     }
                     .padding(.horizontal, 20)
 
                     Spacer()
                 }
             }
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationBarTitleDisplayMode()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Batal") {
@@ -151,6 +158,7 @@ private final class WeakTurnstileMessageHandler: NSObject, WKScriptMessageHandle
     }
 }
 
+#if os(iOS)
 private struct TurnstileWebView: UIViewRepresentable {
     let challenge: PlaybackVerificationChallenge
     let reloadNonce: Int
@@ -158,10 +166,10 @@ private struct TurnstileWebView: UIViewRepresentable {
     let onTokenReceived: (String) -> Void
     let onErrorReceived: (String) -> Void
 
-    private static let handlerName = "idlixTurnstile"
+    static let handlerName = "idlixTurnstile"
 
-    func makeCoordinator() -> Coordinator {
-        Coordinator(
+    func makeCoordinator() -> TurnstileWebViewCoordinator {
+        TurnstileWebViewCoordinator(
             onLoaded: onLoaded,
             onTokenReceived: onTokenReceived,
             onErrorReceived: onErrorReceived
@@ -169,44 +177,126 @@ private struct TurnstileWebView: UIViewRepresentable {
     }
 
     func makeUIView(context: Context) -> WKWebView {
-        let config = WKWebViewConfiguration()
-        config.defaultWebpagePreferences.allowsContentJavaScript = true
-        config.websiteDataStore = .default()
-
-        let weakHandler = WeakTurnstileMessageHandler(delegate: context.coordinator)
-        config.userContentController.add(weakHandler, name: Self.handlerName)
-
-        let webView = WKWebView(frame: .zero, configuration: config)
-        webView.navigationDelegate = context.coordinator
+        let webView = TurnstileWebViewSupport.makeConfiguredWebView(coordinator: context.coordinator)
         webView.isOpaque = false
         webView.backgroundColor = UIColor(red: 0.10, green: 0.10, blue: 0.10, alpha: 1.0)
         webView.scrollView.isScrollEnabled = false
         webView.scrollView.backgroundColor = UIColor(red: 0.10, green: 0.10, blue: 0.10, alpha: 1.0)
 
         context.coordinator.lastLoadedNonce = reloadNonce
-        loadWidget(into: webView)
+        TurnstileWebViewSupport.loadWidget(into: webView, challenge: challenge, reloadNonce: reloadNonce)
         return webView
     }
 
     func updateUIView(_ uiView: WKWebView, context: Context) {
-        context.coordinator.onLoaded = onLoaded
-        context.coordinator.onTokenReceived = onTokenReceived
-        context.coordinator.onErrorReceived = onErrorReceived
+        TurnstileWebViewSupport.update(
+            webView: uiView,
+            coordinator: context.coordinator,
+            challenge: challenge,
+            reloadNonce: reloadNonce,
+            onLoaded: onLoaded,
+            onTokenReceived: onTokenReceived,
+            onErrorReceived: onErrorReceived
+        )
+    }
 
-        if context.coordinator.lastLoadedNonce != reloadNonce {
-            context.coordinator.lastLoadedNonce = reloadNonce
-            context.coordinator.resetDeliveryFlag()
-            loadWidget(into: uiView)
+    static func dismantleUIView(_ uiView: WKWebView, coordinator: TurnstileWebViewCoordinator) {
+        TurnstileWebViewSupport.dismantle(webView: uiView)
+    }
+}
+#elseif os(macOS)
+private struct TurnstileWebView: NSViewRepresentable {
+    let challenge: PlaybackVerificationChallenge
+    let reloadNonce: Int
+    let onLoaded: () -> Void
+    let onTokenReceived: (String) -> Void
+    let onErrorReceived: (String) -> Void
+
+    static let handlerName = "idlixTurnstile"
+
+    func makeCoordinator() -> TurnstileWebViewCoordinator {
+        TurnstileWebViewCoordinator(
+            onLoaded: onLoaded,
+            onTokenReceived: onTokenReceived,
+            onErrorReceived: onErrorReceived
+        )
+    }
+
+    func makeNSView(context: Context) -> WKWebView {
+        let webView = TurnstileWebViewSupport.makeConfiguredWebView(coordinator: context.coordinator)
+        webView.setValue(false, forKey: "drawsBackground")
+        webView.underPageBackgroundColor = NSColor(srgbRed: 0.10, green: 0.10, blue: 0.10, alpha: 1.0)
+
+        context.coordinator.lastLoadedNonce = reloadNonce
+        TurnstileWebViewSupport.loadWidget(into: webView, challenge: challenge, reloadNonce: reloadNonce)
+        return webView
+    }
+
+    func updateNSView(_ nsView: WKWebView, context: Context) {
+        TurnstileWebViewSupport.update(
+            webView: nsView,
+            coordinator: context.coordinator,
+            challenge: challenge,
+            reloadNonce: reloadNonce,
+            onLoaded: onLoaded,
+            onTokenReceived: onTokenReceived,
+            onErrorReceived: onErrorReceived
+        )
+    }
+
+    static func dismantleNSView(_ nsView: WKWebView, coordinator: TurnstileWebViewCoordinator) {
+        TurnstileWebViewSupport.dismantle(webView: nsView)
+    }
+}
+#endif
+
+private enum TurnstileWebViewSupport {
+    static let handlerName = "idlixTurnstile"
+
+    @MainActor
+    static func makeConfiguredWebView(coordinator: TurnstileWebViewCoordinator) -> WKWebView {
+        let config = WKWebViewConfiguration()
+        config.defaultWebpagePreferences.allowsContentJavaScript = true
+        config.websiteDataStore = .default()
+
+        let weakHandler = WeakTurnstileMessageHandler(delegate: coordinator)
+        config.userContentController.add(weakHandler, name: handlerName)
+
+        let webView = WKWebView(frame: .zero, configuration: config)
+        webView.navigationDelegate = coordinator
+        return webView
+    }
+
+    @MainActor
+    static func update(
+        webView: WKWebView,
+        coordinator: TurnstileWebViewCoordinator,
+        challenge: PlaybackVerificationChallenge,
+        reloadNonce: Int,
+        onLoaded: @escaping () -> Void,
+        onTokenReceived: @escaping (String) -> Void,
+        onErrorReceived: @escaping (String) -> Void
+    ) {
+        coordinator.onLoaded = onLoaded
+        coordinator.onTokenReceived = onTokenReceived
+        coordinator.onErrorReceived = onErrorReceived
+
+        if coordinator.lastLoadedNonce != reloadNonce {
+            coordinator.lastLoadedNonce = reloadNonce
+            coordinator.resetDeliveryFlag()
+            loadWidget(into: webView, challenge: challenge, reloadNonce: reloadNonce)
         }
     }
 
-    static func dismantleUIView(_ uiView: WKWebView, coordinator: Coordinator) {
-        uiView.configuration.userContentController.removeScriptMessageHandler(forName: handlerName)
-        uiView.navigationDelegate = nil
-        uiView.stopLoading()
+    @MainActor
+    static func dismantle(webView: WKWebView) {
+        webView.configuration.userContentController.removeScriptMessageHandler(forName: handlerName)
+        webView.navigationDelegate = nil
+        webView.stopLoading()
     }
 
-    private func loadWidget(into webView: WKWebView) {
+    @MainActor
+    static func loadWidget(into webView: WKWebView, challenge: PlaybackVerificationChallenge, reloadNonce: Int) {
         let cleanOrigin = challenge.originUrl.trimmingCharacters(in: .whitespacesAndNewlines)
         let originNoSlash = cleanOrigin.hasSuffix("/") ? String(cleanOrigin.dropLast()) : cleanOrigin
         let baseURL = URL(string: "\(originNoSlash)/") ?? URL(string: "\(ApiClient.defaultOrigin)/")
@@ -239,7 +329,7 @@ private struct TurnstileWebView: UIViewRepresentable {
         webView.loadHTMLString(html, baseURL: baseURL)
     }
 
-    private func jsonStringLiteral(_ value: String) -> String {
+    private static func jsonStringLiteral(_ value: String) -> String {
         if let data = try? JSONSerialization.data(withJSONObject: [value], options: []),
            let arrayStr = String(data: data, encoding: .utf8),
            arrayStr.count >= 2 {
@@ -251,7 +341,7 @@ private struct TurnstileWebView: UIViewRepresentable {
         return "\"\(escaped)\""
     }
 
-    private func buildTurnstileHTML(siteKey: String, action: String, nonce: Int) -> String {
+    private static func buildTurnstileHTML(siteKey: String, action: String, nonce: Int) -> String {
         let siteKeyJson = jsonStringLiteral(siteKey)
         let actionJson = jsonStringLiteral(action)
         let cacheBust = "\(Int(Date().timeIntervalSince1970))_\(nonce)"
@@ -322,54 +412,54 @@ private struct TurnstileWebView: UIViewRepresentable {
         </html>
         """
     }
+}
 
-    final class Coordinator: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
-        var onLoaded: () -> Void
-        var onTokenReceived: (String) -> Void
-        var onErrorReceived: (String) -> Void
-        var lastLoadedNonce: Int = -1
-        private var tokenDelivered = false
+private final class TurnstileWebViewCoordinator: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
+    var onLoaded: () -> Void
+    var onTokenReceived: (String) -> Void
+    var onErrorReceived: (String) -> Void
+    var lastLoadedNonce: Int = -1
+    private var tokenDelivered = false
 
-        init(
-            onLoaded: @escaping () -> Void,
-            onTokenReceived: @escaping (String) -> Void,
-            onErrorReceived: @escaping (String) -> Void
-        ) {
-            self.onLoaded = onLoaded
-            self.onTokenReceived = onTokenReceived
-            self.onErrorReceived = onErrorReceived
+    init(
+        onLoaded: @escaping () -> Void,
+        onTokenReceived: @escaping (String) -> Void,
+        onErrorReceived: @escaping (String) -> Void
+    ) {
+        self.onLoaded = onLoaded
+        self.onTokenReceived = onTokenReceived
+        self.onErrorReceived = onErrorReceived
+    }
+
+    func resetDeliveryFlag() {
+        tokenDelivered = false
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        DispatchQueue.main.async { [weak self] in
+            self?.onLoaded()
+        }
+    }
+
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard message.name == TurnstileWebViewSupport.handlerName,
+              let body = message.body as? [String: Any],
+              let type = body["type"] as? String else {
+            return
         }
 
-        func resetDeliveryFlag() {
-            tokenDelivered = false
-        }
-
-        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-            DispatchQueue.main.async { [weak self] in
-                self?.onLoaded()
-            }
-        }
-
-        func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
-            guard message.name == TurnstileWebView.handlerName,
-                  let body = message.body as? [String: Any],
-                  let type = body["type"] as? String else {
-                return
-            }
-
-            let value = (body["value"] as? String) ?? ""
-            DispatchQueue.main.async { [weak self] in
-                guard let self else { return }
-                switch type {
-                case "token":
-                    guard !self.tokenDelivered, !value.isEmpty else { return }
-                    self.tokenDelivered = true
-                    self.onTokenReceived(value)
-                case "error":
-                    self.onErrorReceived(value.isEmpty ? "turnstile_error" : value)
-                default:
-                    break
-                }
+        let value = (body["value"] as? String) ?? ""
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            switch type {
+            case "token":
+                guard !self.tokenDelivered, !value.isEmpty else { return }
+                self.tokenDelivered = true
+                self.onTokenReceived(value)
+            case "error":
+                self.onErrorReceived(value.isEmpty ? "turnstile_error" : value)
+            default:
+                break
             }
         }
     }

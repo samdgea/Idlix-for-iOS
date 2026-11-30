@@ -102,7 +102,11 @@ public final class ApiClient: @unchecked Sendable {
         "https://z2.idlixku.com",
         "https://z2.idlixku.com/"
     ]
-    public static let userAgent = "IdlixMobile-Client/1.0 (iOS)"
+    #if os(macOS)
+        public static let userAgent = "IdlixMobile-Client/1.0 (macOS)"
+    #else
+        public static let userAgent = "IdlixMobile-Client/1.0 (iOS)"
+    #endif
 
     private let queue = DispatchQueue(label: "com.idlix.apiClient.sync")
     private var cachedDeviceId: String?
