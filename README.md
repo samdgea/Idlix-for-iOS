@@ -5,6 +5,18 @@
 [![UI](https://img.shields.io/badge/UI-SwiftUI-0A84FF?logo=swift&logoColor=white)](https://developer.apple.com/xcode/swiftui/)
 [![Version](https://img.shields.io/badge/Version-1.0.4-yellow)](#)
 
+<p align="center">
+  <img src="https://cdn.abdilah.id/uploads/idlix-apple.png">
+</p>
+
+<p align="center">
+  <a href="https://saweria.co/everydaysammmy" target="_blank">
+    <img src="https://img.shields.io/badge/☕_Buy_Me_a_Coffee-Saweria-faad14?style=for-the-badge" alt="Buy Me a Coffee (Saweria)" />
+  </a>
+</p>
+
+> ☕ **Dukungan & Kontribusi:** Suka dengan proyek ini? Anda dapat mendukung pengembangan aplikasi ini melalui [**Saweria: Buy me a coffee**](https://saweria.co/everydaysammmy).
+
 Aplikasi klien **IDLIX** native untuk **iPhone/iPad (iOS)** dan **Mac (macOS)** yang dibangun menggunakan **Swift** dan **SwiftUI** tanpa dependensi pihak ketiga (*zero external dependencies*).
 
 > **Parent Repository:** Repository ini merupakan hasil **porting** ke platform iOS dari Parent Repository versi Android TV & Mobile: **[samdgea/idlix-androidtv](https://github.com/samdgea/idlix-androidtv)**.
