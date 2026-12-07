@@ -18,6 +18,8 @@ public struct PlayerControlsView: View {
     public let onTogglePlay: () -> Void
     public let onToggleFullscreen: () -> Void
     public let onOpenSubtitlePicker: () -> Void
+    public let playbackSpeed: PlaybackSpeed
+    public let onSelectSpeed: ((PlaybackSpeed) -> Void)?
     public let onDismiss: () -> Void
 
     @State private var isShowingControls = true
@@ -28,6 +30,7 @@ public struct PlayerControlsView: View {
     // Gestures HUD feedback
     @State private var seekFeedbackText: String?
     @State private var volumeFeedback: Double?
+    @State private var volumeDragStart: Float?
     @State private var brightnessFeedback: Double?
 
     public init(
@@ -44,6 +47,8 @@ public struct PlayerControlsView: View {
         onTogglePlay: @escaping () -> Void,
         onToggleFullscreen: @escaping () -> Void,
         onOpenSubtitlePicker: @escaping () -> Void,
+        playbackSpeed: PlaybackSpeed = .normal,
+        onSelectSpeed: ((PlaybackSpeed) -> Void)? = nil,
         onDismiss: @escaping () -> Void
     ) {
         self.title = title
@@ -59,6 +64,8 @@ public struct PlayerControlsView: View {
         self.onTogglePlay = onTogglePlay
         self.onToggleFullscreen = onToggleFullscreen
         self.onOpenSubtitlePicker = onOpenSubtitlePicker
+        self.playbackSpeed = playbackSpeed
+        self.onSelectSpeed = onSelectSpeed
         self.onDismiss = onDismiss
     }
 
@@ -96,6 +103,7 @@ public struct PlayerControlsView: View {
                                     handleVolumeDrag(translationY: value.translation.height)
                                 }
                                 .onEnded { _ in
+                                    volumeDragStart = nil
                                     withAnimation { volumeFeedback = nil }
                                 }
                         )
@@ -159,6 +167,14 @@ public struct PlayerControlsView: View {
                         #if os(macOS)
                         .help("Picture in Picture (P)")
                         #endif
+
+                        if let onVolumeChange {
+                            volumeBoostMenu(onChange: onVolumeChange)
+                        }
+
+                        if let onSelectSpeed {
+                            speedMenu(onSelect: onSelectSpeed)
+                        }
 
                         Button(action: onOpenSubtitlePicker) {
                             Image(systemName: "captions.bubble.fill")
@@ -241,7 +257,7 @@ public struct PlayerControlsView: View {
                                     }) {
                                         Image(systemName: volumeIconName)
                                             .font(.subheadline)
-                                            .foregroundColor(.white)
+                                            .foregroundColor(isVolumeBoosted ? .orange : .white)
                                             .frame(width: 22)
                                     }
                                     .buttonStyle(.plain)
@@ -255,10 +271,15 @@ public struct PlayerControlsView: View {
                                                 resetTimer()
                                             }
                                         ),
-                                        in: 0...1
+                                        in: 0...Double(PlayerViewModel.maxVolume)
                                     )
-                                    .accentColor(.yellow)
-                                    .frame(width: 96)
+                                    .accentColor(isVolumeBoosted ? .orange : .yellow)
+                                    .frame(width: 110)
+
+                                    Text("\(isMuted ? 0 : Int((volume * 100).rounded()))%")
+                                        .font(.caption2.weight(isVolumeBoosted ? .bold : .regular).monospacedDigit())
+                                        .foregroundColor(isVolumeBoosted ? .orange : .white.opacity(0.85))
+                                        .frame(minWidth: 34, alignment: .leading)
                                 }
                                 .padding(.leading, 14)
                             }
@@ -309,10 +330,17 @@ public struct PlayerControlsView: View {
 
             // Brightness / Volume HUD
             if let bri = brightnessFeedback {
-                FeedbackHUD(icon: "sun.max.fill", value: bri)
+                FeedbackHUD(icon: "sun.max.fill", value: bri, total: 1.0, label: nil, tint: .yellow)
             }
             if let vol = volumeFeedback {
-                FeedbackHUD(icon: "speaker.wave.3.fill", value: vol)
+                let boosted = vol > 1.001
+                FeedbackHUD(
+                    icon: vol <= 0.01 ? "speaker.slash.fill" : (boosted ? "speaker.plus.fill" : "speaker.wave.3.fill"),
+                    value: vol,
+                    total: Double(PlayerViewModel.maxVolume),
+                    label: "\(Int((vol * 100).rounded()))%",
+                    tint: boosted ? .orange : .yellow
+                )
             }
         }
         #if os(macOS)
@@ -340,6 +368,98 @@ public struct PlayerControlsView: View {
                 resetTimer()
             }
         }
+    }
+
+    private var isVolumeBoosted: Bool {
+        !isMuted && volume > 1.001
+    }
+
+    @ViewBuilder
+    private func volumeBoostMenu(onChange: @escaping (Float) -> Void) -> some View {
+        Menu {
+            Section(L10n.volumeBoostTitle) {
+                ForEach(VolumeBoostPreset.allCases) { preset in
+                    Button {
+                        onChange(preset.rawValue)
+                        resetTimer()
+                    } label: {
+                        if !isMuted && abs(volume - preset.rawValue) < 0.025 {
+                            Label(preset.menuLabel, systemImage: "checkmark")
+                        } else {
+                            Text(preset.menuLabel)
+                        }
+                    }
+                }
+            }
+        } label: {
+            Group {
+                if isVolumeBoosted {
+                    Text("\(Int((volume * 100).rounded()))%")
+                        .font(.subheadline.weight(.bold).monospacedDigit())
+                        .foregroundColor(.orange)
+                        .frame(minWidth: 24, minHeight: 24)
+                } else {
+                    Image(systemName: "speaker.plus.fill")
+                        .font(.title3)
+                        .frame(width: 24, height: 24)
+                }
+            }
+            .foregroundColor(.white)
+            .padding(10)
+            .background(Circle().fill(Color.black.opacity(0.5)))
+            .contentShape(Circle())
+        }
+        .menuIndicator(.hidden)
+        .simultaneousGesture(TapGesture().onEnded { hideTimer?.cancel() })
+        .accessibilityLabel(L10n.volumeBoostTitle)
+        #if os(macOS)
+        .menuStyle(.borderlessButton)
+        .fixedSize()
+        .help("\(L10n.volumeBoostTitle) (100%–150%)")
+        #endif
+    }
+
+    @ViewBuilder
+    private func speedMenu(onSelect: @escaping (PlaybackSpeed) -> Void) -> some View {
+        Menu {
+            ForEach(PlaybackSpeed.allCases) { speed in
+                Button {
+                    onSelect(speed)
+                    resetTimer()
+                } label: {
+                    if speed == playbackSpeed {
+                        Label(speed.menuLabel, systemImage: "checkmark")
+                    } else {
+                        Text(speed.menuLabel)
+                    }
+                }
+            }
+        } label: {
+            Group {
+                if playbackSpeed == .normal {
+                    Image(systemName: "gauge.with.dots.needle.33percent")
+                        .font(.title3)
+                        .frame(width: 24, height: 24)
+                } else {
+                    Text(playbackSpeed.shortLabel)
+                        .font(.subheadline.weight(.bold).monospacedDigit())
+                        .foregroundColor(.yellow)
+                        .frame(minWidth: 24, minHeight: 24)
+                }
+            }
+            .foregroundColor(.white)
+            .padding(10)
+            .background(Circle().fill(Color.black.opacity(0.5)))
+            .contentShape(Circle())
+        }
+        .menuIndicator(.hidden)
+        .simultaneousGesture(TapGesture().onEnded { hideTimer?.cancel() })
+        .accessibilityLabel(L10n.playbackSpeedTitle)
+        #if os(macOS)
+        .menuStyle(.borderlessButton)
+        .fixedSize()
+        .help("\(L10n.playbackSpeedTitle) (< / >)")
+        #endif
     }
 
     private var volumeIconName: String {
@@ -413,8 +533,14 @@ public struct PlayerControlsView: View {
     }
 
     private func handleVolumeDrag(translationY: CGFloat) {
-        let delta = -Double(translationY) / 400.0
-        volumeFeedback = min(max(0.5 + delta, 0), 1)
+        let baseVolume = volumeDragStart ?? (isMuted ? 0.0 : volume)
+        if volumeDragStart == nil {
+            volumeDragStart = baseVolume
+        }
+        let delta = Float(-translationY / 300.0) * PlayerViewModel.maxVolume
+        let newVolume = min(max(baseVolume + delta, 0.0), PlayerViewModel.maxVolume)
+        onVolumeChange?(newVolume)
+        volumeFeedback = Double(newVolume)
     }
     #endif
 
@@ -435,14 +561,22 @@ public struct PlayerControlsView: View {
 private struct FeedbackHUD: View {
     let icon: String
     let value: Double
+    var total: Double = 1.0
+    var label: String? = nil
+    var tint: Color = .yellow
 
     var body: some View {
         VStack(spacing: 8) {
             Image(systemName: icon)
                 .font(.title)
-                .foregroundColor(.white)
-            ProgressView(value: value, total: 1.0)
-                .progressViewStyle(LinearProgressViewStyle(tint: .yellow))
+                .foregroundColor(tint == .orange ? .orange : .white)
+            if let label {
+                Text(label)
+                    .font(.caption.weight(.bold).monospacedDigit())
+                    .foregroundColor(tint == .orange ? .orange : .white)
+            }
+            ProgressView(value: min(max(value, 0), total), total: total)
+                .progressViewStyle(LinearProgressViewStyle(tint: tint))
                 .frame(width: 100)
         }
         .padding(16)

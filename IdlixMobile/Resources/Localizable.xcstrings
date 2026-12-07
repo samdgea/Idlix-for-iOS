@@ -1,3183 +1,3336 @@
 {
-  "sourceLanguage" : "en",
-  "strings" : {
-    "" : {},
-    "%@ • %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ • %2$@"
+  "sourceLanguage": "en",
+  "strings": {
+    "": {},
+    "%@ • %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ • %2$@"
           }
         }
       }
     },
-    "%@. %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@. %2$@"
+    "%@. %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@. %2$@"
           }
         }
       }
     },
-    "%lld" : {},
-    "%lld%%" : {},
-    "%lld%% • %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld%% • %2$@"
+    "%lld": {},
+    "%lld%%": {},
+    "%lld%% • %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld%% • %2$@"
           }
         }
       }
     },
-    "%lld/%lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld/%2$lld"
+    "%lld/%lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld/%2$lld"
           }
         }
       }
     },
-    "%lldm" : {},
-    "1.0.0 (iOS 26 Native)" : {},
-    "Batal" : {},
-    "CENTER" : {},
-    "Coba Lagi" : {},
-    "DNS Provider" : {},
-    "HD" : {},
-    "LOADING SECURE STREAM" : {},
-    "Regenerate Session ID" : {},
-    "Selesaikan verifikasi Cloudflare Turnstile di bawah ini untuk memulai pemutaran video." : {},
-    "Verifikasi Keamanan" : {},
-    "X: %lld%% • Y: %lld%%" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "X: %1$lld%% • Y: %2$lld%%"
+    "%lldm": {},
+    "1.0.0 (iOS 26 Native)": {},
+    "Batal": {},
+    "CENTER": {},
+    "Coba Lagi": {},
+    "DNS Provider": {},
+    "HD": {},
+    "LOADING SECURE STREAM": {},
+    "Regenerate Session ID": {},
+    "Selesaikan verifikasi Cloudflare Turnstile di bawah ini untuk memulai pemutaran video.": {},
+    "Verifikasi Keamanan": {},
+    "X: %lld%% • Y: %lld%%": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "X: %1$lld%% • Y: %2$lld%%"
           }
         }
       }
     },
-    "about_header" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "About"
+    "about_header": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tentang"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tentang"
           }
         }
       }
     },
-    "account_active_sessions" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Active Sessions"
+    "account_active_sessions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active Sessions"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sesi Aktif"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesi Aktif"
           }
         }
       }
     },
-    "account_benefit_1080p" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Watch up to 1080p Full HD"
+    "account_benefit_1080p": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watch up to 1080p Full HD"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tonton hingga 1080p Full HD"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tonton hingga 1080p Full HD"
           }
         }
       }
     },
-    "account_benefit_limits" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Higher watch limits without guest verification"
+    "account_benefit_limits": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Higher watch limits without guest verification"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Batas tontonan lebih tinggi tanpa verifikasi tamu"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batas tontonan lebih tinggi tanpa verifikasi tamu"
           }
         }
       }
     },
-    "account_current_device" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Current Device"
+    "account_current_device": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current Device"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Perangkat Ini"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perangkat Ini"
           }
         }
       }
     },
-    "account_device_limit_message" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This account already has %d active sessions (limit %d). Continue to replace the oldest session?"
+    "account_device_limit_message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This account already has %d active sessions (limit %d). Continue to replace the oldest session?"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Akun sudah memiliki %d sesi aktif (batas %d). Lanjutkan untuk mengganti sesi terlama?"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Akun sudah memiliki %d sesi aktif (batas %d). Lanjutkan untuk mengganti sesi terlama?"
           }
         }
       }
     },
-    "account_device_limit_title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Active Session Limit Reached"
+    "account_device_limit_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active Session Limit Reached"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Batas Sesi Aktif Tercapai"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batas Sesi Aktif Tercapai"
           }
         }
       }
     },
-    "account_guest_mode" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guest Mode (Max 720p)"
+    "account_guest_mode": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guest Mode (Max 720p)"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mode Tamu (Maks 720p)"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mode Tamu (Maks 720p)"
           }
         }
       }
     },
-    "account_guest_subtitle" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sign in to unlock 1080p streaming & higher watch limits."
+    "account_guest_subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in to unlock 1080p streaming & higher watch limits."
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Masuk untuk menonton hingga 1080p & batas tontonan lebih tinggi."
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masuk untuk menonton hingga 1080p & batas tontonan lebih tinggi."
           }
         }
       }
     },
-    "account_identifier_label" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Email or Username"
+    "account_identifier_label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Email or Username"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Email atau Username"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Email atau Username"
           }
         }
       }
     },
-    "account_identifier_placeholder" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "you@example.com or username"
+    "account_identifier_placeholder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "you@example.com or username"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "email@contoh.com atau username"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "email@contoh.com atau username"
           }
         }
       }
     },
-    "account_manage" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Manage Account"
+    "account_manage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manage Account"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kelola Akun"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kelola Akun"
           }
         }
       }
     },
-    "account_no_active_sessions" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No active sessions found."
+    "account_no_active_sessions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No active sessions found."
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tidak ada sesi aktif."
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak ada sesi aktif."
           }
         }
       }
     },
-    "account_password_label" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Password"
+    "account_password_label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Password"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Password"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Password"
           }
         }
       }
     },
-    "account_password_placeholder" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enter password"
+    "account_password_placeholder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter password"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Masukkan password"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masukkan password"
           }
         }
       }
     },
-    "account_refresh" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Refresh Account"
+    "account_refresh": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh Account"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Segarkan Akun"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segarkan Akun"
           }
         }
       }
     },
-    "account_replace_session" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Replace Oldest Session"
+    "account_replace_session": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace Oldest Session"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ganti Sesi Terlama"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ganti Sesi Terlama"
           }
         }
       }
     },
-    "account_revoke" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Revoke"
+    "account_revoke": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revoke"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Akhiri"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Akhiri"
           }
         }
       }
     },
-    "account_section_header" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "IDLIX Account"
+    "account_section_header": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IDLIX Account"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Akun IDLIX"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Akun IDLIX"
           }
         }
       }
     },
-    "account_sign_in" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sign In"
+    "account_sign_in": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign In"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Masuk"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masuk"
           }
         }
       }
     },
-    "account_sign_in_header" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sign In to IDLIX"
+    "account_sign_in_header": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign In to IDLIX"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Masuk ke Akun IDLIX"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masuk ke Akun IDLIX"
           }
         }
       }
     },
-    "account_sign_in_quick_action" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sign In to IDLIX Account"
+    "account_sign_in_quick_action": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign In to IDLIX Account"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Masuk ke Akun IDLIX"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masuk ke Akun IDLIX"
           }
         }
       }
     },
-    "account_sign_out" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sign Out"
+    "account_sign_out": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign Out"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keluar"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keluar"
           }
         }
       }
     },
-    "account_sign_out_all" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sign Out All"
+    "account_sign_out_all": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign Out All"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keluar Semua Perangkat"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keluar Semua Perangkat"
           }
         }
       }
     },
-    "account_sign_out_others" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sign Out Other Devices"
+    "account_sign_out_others": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign Out Other Devices"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keluar dari Perangkat Lain"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keluar dari Perangkat Lain"
           }
         }
       }
     },
-    "account_signed_in_as" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Signed in as %@"
+    "account_signed_in_as": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signed in as %@"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Masuk sebagai %@"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masuk sebagai %@"
           }
         }
       }
     },
-    "account_title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "IDLIX Account"
+    "account_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IDLIX Account"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Akun IDLIX"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Akun IDLIX"
           }
         }
       }
     },
-    "action_adventure" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Action & Adventure"
+    "action_adventure": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Action & Adventure"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aksi & Petualangan"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aksi & Petualangan"
           }
         }
       }
     },
-    "adjust_subtitle_position" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adjust Subtitle Position (Interactive)"
+    "adjust_subtitle_position": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adjust Subtitle Position (Interactive)"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Atur Posisi Subtitle (Interaktif)"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atur Posisi Subtitle (Interaktif)"
           }
         }
       }
     },
-    "adjust_subtitle_position_in_video" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adjust Position on Video"
+    "adjust_subtitle_position_in_video": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adjust Position on Video"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Atur Posisi di Video"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atur Posisi di Video"
           }
         }
       }
     },
-    "animation_anime" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Animation & Anime"
+    "animation_anime": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Animation & Anime"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Animasi & Anime"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Animasi & Anime"
           }
         }
       }
     },
-    "app_version" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "App Version"
+    "app_version": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Version"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Versi Aplikasi"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versi Aplikasi"
           }
         }
       }
     },
-    "audio_and_subtitles" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Audio & Subtitles"
+    "audio_and_subtitles": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio & Subtitles"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Audio & Subtitle"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio & Subtitle"
           }
         }
       }
     },
-    "back" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Back"
+    "back": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kembali"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kembali"
           }
         }
       }
     },
-    "badge_film" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MOVIE"
+    "badge_film": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MOVIE"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "FILM"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FILM"
           }
         }
       }
     },
-    "badge_series" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "SERIES"
+    "badge_series": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SERIES"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "SERI"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SERI"
           }
         }
       }
     },
-    "box_black_50" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Black 50%"
+    "box_black_50": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Black 50%"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hitam 50%"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hitam 50%"
           }
         }
       }
     },
-    "box_black_75" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Black 75%"
+    "box_black_75": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Black 75%"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hitam 75%"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hitam 75%"
           }
         }
       }
     },
-    "box_black_solid" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Black Solid"
+    "box_black_solid": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Black Solid"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hitam Solid"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hitam Solid"
           }
         }
       }
     },
-    "box_transparent" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Transparent"
+    "box_transparent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transparent"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Transparan"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transparan"
           }
         }
       }
     },
-    "cache_cleared" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cache Cleared!"
+    "cache_cleared": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cache Cleared!"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cache Berhasil Dihapus!"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cache Berhasil Dihapus!"
           }
         }
       }
     },
-    "cancel" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cancel"
+    "cancel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Batal"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batal"
           }
         }
       }
     },
-    "cast" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cast"
+    "cast": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cast"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pemeran"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pemeran"
           }
         }
       }
     },
-    "center_position" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Center"
+    "center_position": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Center"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tengah"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tengah"
           }
         }
       }
     },
-    "check_connection_hint" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Check your internet connection or open settings."
+    "check_connection_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check your internet connection or open settings."
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Periksa koneksi internet atau buka pengaturan."
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Periksa koneksi internet atau buka pengaturan."
           }
         }
       }
     },
-    "clear_all" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clear All"
+    "clear_all": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear All"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hapus Semua"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hapus Semua"
           }
         }
       }
     },
-    "clear_cache" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clear Image & DNS Cache"
+    "clear_cache": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear Image & DNS Cache"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bersihkan Cache Gambar & DNS"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bersihkan Cache Gambar & DNS"
           }
         }
       }
     },
-    "close" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Close"
+    "close": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tutup"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutup"
           }
         }
       }
     },
-    "connected_status" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connected! (HTTP %d, %dms)"
+    "connected_status": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connected! (HTTP %d, %dms)"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Terhubung! (HTTP %d, %dms)"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terhubung! (HTTP %d, %dms)"
           }
         }
       }
     },
-    "continue_editing" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continue Editing"
+    "continue_editing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue Editing"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lanjut Edit"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lanjut Edit"
           }
         }
       }
     },
-    "continue_watching" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continue Watching"
+    "continue_watching": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue Watching"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lanjutkan Menonton"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lanjutkan Menonton"
           }
         }
       }
     },
-    "custom_color" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Custom Color"
+    "custom_color": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom Color"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Warna Kustom"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warna Kustom"
           }
         }
       }
     },
-    "custom_color_with_opacity" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Custom Color & Opacity"
+    "custom_color_with_opacity": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom Color & Opacity"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Warna Kustom & Opasitas"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warna Kustom & Opasitas"
           }
         }
       }
     },
-    "default_subtitle" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Default (IDLIX)"
+    "default_subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Default (IDLIX)"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bawaan (IDLIX)"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bawaan (IDLIX)"
           }
         }
       }
     },
-    "delete" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delete"
+    "delete": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hapus"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hapus"
           }
         }
       }
     },
-    "detail" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "More Info"
+    "detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More Info"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Detail"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detail"
           }
         }
       }
     },
-    "detik" : {},
-    "device_identity_header" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Device Identity"
+    "detik": {},
+    "device_identity_header": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Device Identity"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Identitas Perangkat"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Identitas Perangkat"
           }
         }
       }
     },
-    "device_session_id" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Device Session ID"
+    "device_session_id": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Device Session ID"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Device Session ID"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Device Session ID"
           }
         }
       }
     },
-    "discard" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Discard"
+    "discard": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Buang"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buang"
           }
         }
       }
     },
-    "discard_changes_message" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You have unsaved subtitle position adjustments."
+    "discard_changes_message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You have unsaved subtitle position adjustments."
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anda memiliki penyesuaian posisi subtitle yang belum disimpan."
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anda memiliki penyesuaian posisi subtitle yang belum disimpan."
           }
         }
       }
     },
-    "discard_changes_title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Discard Changes?"
+    "discard_changes_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard Changes?"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Buang Perubahan?"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buang Perubahan?"
           }
         }
       }
     },
-    "dns_adguard" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AdGuard DNS"
+    "dns_adguard": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AdGuard DNS"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AdGuard DNS"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AdGuard DNS"
           }
         }
       }
     },
-    "dns_cloudflare" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cloudflare DNS"
+    "dns_cloudflare": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare DNS"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cloudflare DNS"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare DNS"
           }
         }
       }
     },
-    "dns_google" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Google DNS (Recommended)"
+    "dns_google": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google DNS (Recommended)"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Google DNS (Direkomendasikan)"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google DNS (Direkomendasikan)"
           }
         }
       }
     },
-    "dns_system" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "System Default (DoH Off)"
+    "dns_system": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System Default (DoH Off)"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bawaan Sistem (DoH Mati)"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bawaan Sistem (DoH Mati)"
           }
         }
       }
     },
-    "done" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Done"
+    "done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Selesai"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selesai"
           }
         }
       }
     },
-    "download" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Download"
+    "download": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unduh"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unduh"
           }
         }
       }
     },
-    "download_failed_format" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Failed: %@"
+    "download_exporting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saving to Files... %d%%"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gagal: %@"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menyimpan ke Files... %d%%"
           }
         }
       }
     },
-    "download_paused" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Paused"
+    "download_failed_format": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed: %@"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dijeda"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gagal: %@"
           }
         }
       }
     },
-    "download_preparing" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Preparing files..."
+    "download_missing_file": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File removed from Files"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Menyiapkan berkas..."
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File dihapus dari Files"
           }
         }
       }
     },
-    "download_progress_format" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Downloading %d/%d segments (%d%%)"
+    "download_paused": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paused"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mengunduh %d/%d segmen (%d%%)"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dijeda"
           }
         }
       }
     },
-    "download_queued_notice" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Added to download queue"
+    "download_preparing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparing files..."
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ditambahkan ke antrean unduhan"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menyiapkan berkas..."
           }
         }
       }
     },
-    "downloaded" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Downloaded"
+    "download_progress_format": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloading %d/%d segments (%d%%)"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Terunduh"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mengunduh %d/%d segmen (%d%%)"
           }
         }
       }
     },
-    "downloading" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Downloading..."
+    "download_queued_notice": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added to download queue"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mengunduh..."
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ditambahkan ke antrean unduhan"
           }
         }
       }
     },
-    "editor_instructions" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Drag the subtitle box above to your desired position on video."
+    "downloaded": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloaded"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sentuh dan seret kotak subtitle di atas ke posisi yang diinginkan."
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terunduh"
           }
         }
       }
     },
-    "episode_badge" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ep %d"
+    "downloading": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloading..."
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "E%d"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mengunduh..."
           }
         }
       }
     },
-    "episodes" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Episodes"
+    "editor_instructions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag the subtitle box above to your desired position on video."
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Episode"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sentuh dan seret kotak subtitle di atas ke posisi yang diinginkan."
           }
         }
       }
     },
-    "failed_load_detail" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Failed to load details"
+    "episode_badge": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ep %d"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gagal memuat detail"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E%d"
           }
         }
       }
     },
-    "failed_load_movies" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Failed to Load Movies"
+    "episodes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Episodes"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gagal Memuat Film"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Episode"
           }
         }
       }
     },
-    "failed_status" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connection failed: %@"
+    "failed_load_detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed to load details"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gagal terhubung: %@"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gagal memuat detail"
           }
         }
       }
     },
-    "failed_to_play" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Failed to play video"
+    "failed_load_movies": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed to Load Movies"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gagal memuat video"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gagal Memuat Film"
           }
         }
       }
     },
-    "forward_10s" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Forward 10s"
+    "failed_status": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connection failed: %@"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Maju 10d"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gagal terhubung: %@"
           }
         }
       }
     },
-    "genre_all" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "All"
+    "failed_to_play": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed to play video"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Semua"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gagal memuat video"
           }
         }
       }
     },
-    "history_completed" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "• Completed"
+    "forward_10s": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forward 10s"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "• Selesai"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maju 10d"
           }
         }
       }
     },
-    "history_remaining" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "• %d min left"
+    "genre_all": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "• Sisa %d mnt"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semua"
           }
         }
       }
     },
-    "https://..." : {},
-    "loading" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Loading..."
+    "history_completed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• Completed"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Memuat..."
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• Selesai"
           }
         }
       }
     },
-    "loading_movies" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Loading movies..."
+    "history_remaining": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• %d min left"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Memuat film..."
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• Sisa %d mnt"
           }
         }
       }
     },
-    "made_by" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Made By"
+    "https://...": {},
+    "loading": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading..."
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Made By"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memuat..."
           }
         }
       }
     },
-    "movies" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Movies"
+    "loading_movies": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading movies..."
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Film"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memuat film..."
           }
         }
       }
     },
-    "my_library" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "My Library"
+    "made_by": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Made By"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Koleksi Saya"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Made By"
           }
         }
       }
     },
-    "network_doh_footer" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bypass ISP DNS restrictions and enhance streaming connection reliability."
+    "movies": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Movies"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "DNS over HTTPS (DoH) membantu membuka blokir ISP lokal (TrustPositif / Internet Sehat)."
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Film"
           }
         }
       }
     },
-    "network_doh_header" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "DNS-over-HTTPS (DoH)"
+    "my_library": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My Library"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jaringan & DNS Bypass"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koleksi Saya"
           }
         }
       }
     },
-    "next_episode" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Next Episode"
+    "network_doh_footer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bypass ISP DNS restrictions and enhance streaming connection reliability."
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Episode Selanjutnya"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DNS over HTTPS (DoH) membantu membuka blokir ISP lokal (TrustPositif / Internet Sehat)."
           }
         }
       }
     },
-    "next_episode_in" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Auto-playing in %ds"
+    "network_doh_header": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DNS-over-HTTPS (DoH)"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Putar otomatis dalam %ds"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jaringan & DNS Bypass"
           }
         }
       }
     },
-    "no_download_desc" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Download movies or episodes to watch offline without an internet connection."
+    "next_episode": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next Episode"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unduh film atau episode untuk ditonton secara offline tanpa kuota."
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Episode Selanjutnya"
           }
         }
       }
     },
-    "no_download_title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No Offline Downloads Yet"
+    "next_episode_in": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto-playing in %ds"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Belum Ada Unduhan"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Putar otomatis dalam %ds"
           }
         }
       }
     },
-    "no_history_desc" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Movies and TV shows you start watching will automatically appear here."
+    "no_download_desc": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download movies or episodes to watch offline without an internet connection."
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Film dan serial yang Anda tonton akan tersimpan di sini."
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unduh film atau episode untuk ditonton secara offline tanpa kuota."
           }
         }
       }
     },
-    "no_history_title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No Watch History"
+    "no_download_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Offline Downloads Yet"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Belum Ada Riwayat"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belum Ada Unduhan"
           }
         }
       }
     },
-    "no_movies_found" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No movies found"
+    "no_history_desc": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Movies and TV shows you start watching will automatically appear here."
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tidak ada film yang ditemukan"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Film dan serial yang Anda tonton akan tersimpan di sini."
           }
         }
       }
     },
-    "no_results_for" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No results found for '%@'"
+    "no_history_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Watch History"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tidak ada hasil untuk '%@'"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belum Ada Riwayat"
           }
         }
       }
     },
-    "no_series_found" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No TV series found"
+    "no_movies_found": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No movies found"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tidak ada serial yang ditemukan"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak ada film yang ditemukan"
           }
         }
       }
     },
-    "no_subdl_found" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No subtitles found on SubDL"
+    "no_results_for": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No results found for '%@'"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tidak ditemukan subtitle di SubDL"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak ada hasil untuk '%@'"
           }
         }
       }
     },
-    "offline_downloads" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Offline Downloads"
+    "no_series_found": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No TV series found"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unduhan Offline"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak ada serial yang ditemukan"
           }
         }
       }
     },
-    "opening_session" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opening Session (%ds)..."
+    "no_subdl_found": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No subtitles found on SubDL"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Buka Sesi (%ds)..."
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak ditemukan subtitle di SubDL"
           }
         }
       }
     },
-    "overview" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Overview"
+    "offline_downloads": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offline Downloads"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sinopsis"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unduhan Offline"
           }
         }
       }
     },
-    "play" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Play"
+    "opening_session": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opening Session (%ds)..."
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Putar"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka Sesi (%ds)..."
           }
         }
       }
     },
-    "play_next_episode" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Play Next"
+    "overview": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overview"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Putar Sekarang"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sinopsis"
           }
         }
       }
     },
-    "player_background_color" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Player Background Color"
+    "play": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Warna Background Player"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Putar"
           }
         }
       }
     },
-    "popular_movies" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Popular Movies"
+    "play_next_episode": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play Next"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Film Populer"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Putar Sekarang"
           }
         }
       }
     },
-    "popular_series" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Popular TV Series"
+    "playback_speed_fast": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2x (Fast)"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Serial TV Pilihan"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2x (Cepat)"
           }
         }
       }
     },
-    "position_editor_title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adjust Subtitle Position"
+    "playback_speed_normal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1x (Normal)"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Atur Posisi Subtitle"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1x (Normal)"
           }
         }
       }
     },
-    "preview_area" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Video Preview Area (16:9)"
+    "playback_speed_slow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0.5x (Slow)"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Area Pratinjau Video (16:9)"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0.5x (Lambat)"
           }
         }
       }
     },
-    "preview_sample_text" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This is an example subtitle line.\nDrag to adjust position."
+    "playback_speed_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playback Speed"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ini adalah contoh tampilan teks subtitle.\nGeser untuk mengatur posisi."
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kecepatan Pemutaran"
           }
         }
       }
     },
-    "processing" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Processing..."
+    "player_background_color": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Player Background Color"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Memproses..."
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warna Background Player"
           }
         }
       }
     },
-    "recent_custom_colors" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recent Custom Colors"
+    "popular_movies": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Popular Movies"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Warna Kustom Terakhir"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Film Populer"
           }
         }
       }
     },
-    "remaining_minutes" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%d min left"
+    "popular_series": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Popular TV Series"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sisa %d mnt"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serial TV Pilihan"
           }
         }
       }
     },
-    "reset_appearance_default" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reset Appearance to Default"
+    "position_editor_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adjust Subtitle Position"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reset Tampilan ke Bawaan"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atur Posisi Subtitle"
           }
         }
       }
     },
-    "reset_default" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reset to Default"
+    "preview_area": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video Preview Area (16:9)"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reset ke Default"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Area Pratinjau Video (16:9)"
           }
         }
       }
     },
-    "reset_position" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reset Position"
+    "preview_sample_text": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is an example subtitle line.\nDrag to adjust position."
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reset Posisi"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ini adalah contoh tampilan teks subtitle.\nGeser untuk mengatur posisi."
           }
         }
       }
     },
-    "rewind_10s" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rewind 10s"
+    "processing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Processing..."
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mundur 10d"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memproses..."
           }
         }
       }
     },
-    "save" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Save"
+    "recent_custom_colors": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recent Custom Colors"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Simpan"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warna Kustom Terakhir"
           }
         }
       }
     },
-    "save_and_done" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Save & Done"
+    "redownload": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download Again"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Simpan & Selesai"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unduh Ulang"
           }
         }
       }
     },
-    "save_url" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Save URL"
+    "remaining_minutes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d min left"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Simpan URL"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sisa %d mnt"
           }
         }
       }
     },
-    "search" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Search"
+    "reset_appearance_default": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset Appearance to Default"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pencarian"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset Tampilan ke Bawaan"
           }
         }
       }
     },
-    "search_hint" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Discover your favorite movies and series"
+    "reset_default": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset to Default"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Temukan film dan serial favorit Anda"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset ke Default"
           }
         }
       }
     },
-    "search_placeholder" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Search movies, TV shows, cast..."
+    "reset_position": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset Position"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cari film, serial, aktor..."
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset Posisi"
           }
         }
       }
     },
-    "search_subdl_manual" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Manual Subtitle Search"
+    "rewind_10s": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rewind 10s"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cari Subtitle Manual"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mundur 10d"
           }
         }
       }
     },
-    "searching_subdl" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Searching SubDL..."
+    "save": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mencari di SubDL..."
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simpan"
           }
         }
       }
     },
-    "season_number" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Season %d"
+    "save_and_done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save & Done"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Musim %d"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simpan & Selesai"
           }
         }
       }
     },
-    "seasons" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seasons"
+    "save_url": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save URL"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Musim"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simpan URL"
           }
         }
       }
     },
-    "series" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "TV Series"
+    "search": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Serial TV"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pencarian"
           }
         }
       }
     },
-    "server_backend_footer" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Direct streaming provider IDLIX API endpoint URL."
+    "search_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discover your favorite movies and series"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "URL endpoint langsung ke streaming provider IDLIX."
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temukan film dan serial favorit Anda"
           }
         }
       }
     },
-    "server_backend_header" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Backend API Server"
+    "search_placeholder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search movies, TV shows, cast..."
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Server Backend URL"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cari film, serial, aktor..."
           }
         }
       }
     },
-    "server_url" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Server URL"
+    "search_subdl_manual": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manual Subtitle Search"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "URL Server"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cari Subtitle Manual"
           }
         }
       }
     },
-    "settings" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Settings"
+    "searching_subdl": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Searching SubDL..."
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pengaturan"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mencari di SubDL..."
           }
         }
       }
     },
-    "settings_title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Settings"
+    "season_number": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Season %d"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pengaturan"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Musim %d"
           }
         }
       }
     },
-    "similar_recommendations" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Similar Recommendations"
+    "seasons": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seasons"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rekomendasi Serupa"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Musim"
           }
         }
       }
     },
-    "size_extra_large" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Extra Large"
+    "series": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TV Series"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sangat Besar"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serial TV"
           }
         }
       }
     },
-    "size_large" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Large"
+    "server_url": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server URL"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Besar"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "URL Server"
           }
         }
       }
     },
-    "size_medium" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Medium"
+    "settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sedang"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pengaturan"
           }
         }
       }
     },
-    "size_small" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Small"
+    "settings_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kecil"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pengaturan"
           }
         }
       }
     },
-    "skip_intro" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skip Intro"
+    "show_in_files": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show in Files"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lewati Intro"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tampilkan di Files"
           }
         }
       }
     },
-    "sort_latest" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Latest"
+    "similar_recommendations": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Similar Recommendations"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Terbaru"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rekomendasi Serupa"
           }
         }
       }
     },
-    "sort_popular" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Popular"
+    "size_extra_large": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extra Large"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Populer"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sangat Besar"
           }
         }
       }
     },
-    "sort_top_rated" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Top Rated"
+    "size_large": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Large"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rating Tertinggi"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Besar"
           }
         }
       }
     },
-    "speed" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Speed"
+    "size_medium": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medium"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kecepatan"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sedang"
           }
         }
       }
     },
-    "storage_cache_header" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Storage & Cache"
+    "size_small": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Small"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Penyimpanan & Cache"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kecil"
           }
         }
       }
     },
-    "subdl_custom_key_label" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Custom SubDL API Key"
+    "skip_intro": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip Intro"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "API Key SubDL Custom"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lewati Intro"
           }
         }
       }
     },
-    "subdl_custom_key_placeholder" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Paste your SubDL API key"
+    "sort_latest": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Latest"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tempel API key SubDL Anda"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terbaru"
           }
         }
       }
     },
-    "subdl_default_key_active" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Using built-in default key (%@)"
+    "sort_popular": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Popular"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Menggunakan API key bawaan (%@)"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Populer"
           }
         }
       }
     },
-    "subdl_key_mode" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "API Key Source"
+    "sort_top_rated": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top Rated"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sumber API Key"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rating Tertinggi"
           }
         }
       }
     },
-    "subdl_key_saved" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Custom SubDL API key saved"
+    "speed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speed"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "API key SubDL custom tersimpan"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kecepatan"
           }
         }
       }
     },
-    "subdl_mode_custom" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Custom (BYOK)"
+    "storage_cache_header": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Storage & Cache"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Custom (BYOK)"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Penyimpanan & Cache"
           }
         }
       }
     },
-    "subdl_mode_default" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Default (Built-in)"
+    "subdl_custom_key_label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom SubDL API Key"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Default (Bawaan)"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API Key SubDL Custom"
           }
         }
       }
     },
-    "subdl_reset_key" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Use Default"
+    "subdl_custom_key_placeholder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste your SubDL API key"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pakai Default"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tempel API key SubDL Anda"
           }
         }
       }
     },
-    "subdl_save_key" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Save Key"
+    "subdl_default_key_active": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Using built-in default key (%@)"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Simpan Key"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menggunakan API key bawaan (%@)"
           }
         }
       }
     },
-    "subdl_search_button" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Search"
+    "subdl_key_mode": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API Key Source"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cari"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sumber API Key"
           }
         }
       }
     },
-    "subdl_search_placeholder" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Movie or series title"
+    "subdl_key_saved": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom SubDL API key saved"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Judul film atau serial"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API key SubDL custom tersimpan"
           }
         }
       }
     },
-    "subdl_section_footer" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Use the built-in default API key or bring your own free API key from subdl.com for automatic fallback and manual subtitle search."
+    "subdl_mode_custom": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom (BYOK)"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gunakan API key default bawaan atau masukkan API key SubDL milik sendiri (BYOK) dari subdl.com untuk fallback otomatis dan pencarian manual."
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom (BYOK)"
           }
         }
       }
     },
-    "subdl_section_header" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "SubDL Subtitle (3rd Party)"
+    "subdl_mode_default": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Default (Built-in)"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Subtitle SubDL (Pihak Ketiga)"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Default (Bawaan)"
           }
         }
       }
     },
-    "subdl_subtitles" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Subtitles from SubDL"
+    "subdl_reset_key": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use Default"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pilihan Subtitle dari SubDL"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pakai Default"
           }
         }
       }
     },
-    "subtitle_appearance_header" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Player & Subtitle Appearance"
+    "subdl_save_key": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save Key"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tampilan Subtitle"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simpan Key"
           }
         }
       }
     },
-    "subtitle_box_bg" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Box Background"
+    "subdl_search_button": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Latar Kotak"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cari"
           }
         }
       }
     },
-    "subtitle_position" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Subtitle Position"
+    "subdl_search_placeholder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Movie or series title"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Posisi Subtitle"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Judul film atau serial"
           }
         }
       }
     },
-    "subtitle_tab_appearance" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Appearance"
+    "subdl_section_footer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use the built-in default API key or bring your own free API key from subdl.com for automatic fallback and manual subtitle search."
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tampilan"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gunakan API key default bawaan atau masukkan API key SubDL milik sendiri (BYOK) dari subdl.com untuk fallback otomatis dan pencarian manual."
           }
         }
       }
     },
-    "subtitle_tab_tracks" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tracks"
+    "subdl_section_header": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SubDL Subtitle (3rd Party)"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trek"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subtitle SubDL (Pihak Ketiga)"
           }
         }
       }
     },
-    "subtitle_text_color" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Text Color"
+    "subdl_subtitles": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subtitles from SubDL"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Warna Teks"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pilihan Subtitle dari SubDL"
           }
         }
       }
     },
-    "subtitle_text_size" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Subtitle Text Size"
+    "subtitle_appearance_header": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Player & Subtitle Appearance"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ukuran Teks Subtitle"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tampilan Subtitle"
           }
         }
       }
     },
-    "subtitle_tracks" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Subtitle Tracks"
+    "subtitle_box_bg": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Box Background"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trek Subtitle"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Latar Kotak"
           }
         }
       }
     },
-    "subtitles_off" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Subtitles Off"
+    "subtitle_position": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subtitle Position"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Matikan Subtitle"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posisi Subtitle"
           }
         }
       }
     },
-    "tab_home" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Home"
+    "subtitle_tab_appearance": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appearance"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beranda"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tampilan"
           }
         }
       }
     },
-    "tab_library" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Library"
+    "subtitle_tab_tracks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tracks"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Koleksi"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trek"
           }
         }
       }
     },
-    "tab_movies" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Movies"
+    "subtitle_text_color": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text Color"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Film"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warna Teks"
           }
         }
       }
     },
-    "tab_search" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Search"
+    "subtitle_text_size": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subtitle Text Size"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cari"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ukuran Teks Subtitle"
           }
         }
       }
     },
-    "tab_series" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "TV Series"
+    "subtitle_tracks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subtitle Tracks"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Serial"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trek Subtitle"
           }
         }
       }
     },
-    "target_device" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Target Device"
+    "subtitles_off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subtitles Off"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Target Perangkat"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Matikan Subtitle"
           }
         }
       }
     },
-    "target_device_val" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iPhone 11 Optimized"
+    "tab_home": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iPhone 11 Optimized"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beranda"
           }
         }
       }
     },
-    "test" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Test"
+    "tab_library": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Library"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uji"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koleksi"
           }
         }
       }
     },
-    "testing" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Testing..."
+    "tab_movies": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Movies"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Menguji..."
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Film"
           }
         }
       }
     },
-    "trending_now" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trending Now"
+    "tab_search": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Film Trending"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cari"
           }
         }
       }
     },
-    "try_again" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Try Again"
+    "tab_series": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TV Series"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Coba Lagi"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serial"
           }
         }
       }
     },
-    "watch_history" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Watch History"
+    "target_device": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Target Device"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Riwayat Nonton"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Target Perangkat"
           }
         }
       }
     },
-    "watch_now" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Watch Now"
+    "target_device_val": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone 11 Optimized"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tonton Sekarang"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone 11 Optimized"
+          }
+        }
+      }
+    },
+    "test": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Test"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uji"
+          }
+        }
+      }
+    },
+    "testing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Testing..."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menguji..."
+          }
+        }
+      }
+    },
+    "trending_now": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trending Now"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Film Trending"
+          }
+        }
+      }
+    },
+    "try_again": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try Again"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coba Lagi"
+          }
+        }
+      }
+    },
+    "watch_history": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watch History"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riwayat Nonton"
+          }
+        }
+      }
+    },
+    "volume_boost_max": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "150% (Max)"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "150% (Maks)"
+          }
+        }
+      }
+    },
+    "volume_boost_normal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "100% (Normal)"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "100% (Normal)"
+          }
+        }
+      }
+    },
+    "volume_boost_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume Boost"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boost Volume"
+          }
+        }
+      }
+    },
+    "watch_now": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watch Now"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tonton Sekarang"
           }
         }
       }
     }
   },
-  "version" : "1.0"
+  "version": "1.0"
 }

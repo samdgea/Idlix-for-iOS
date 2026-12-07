@@ -1,6 +1,10 @@
 import SwiftUI
+#if os(macOS)
+import AppKit
+#endif
 
 public struct LibraryView: View {
+    @Environment(\.openURL) private var openURL
     @StateObject private var playbackLauncher = DirectPlaybackLauncher()
     @ObservedObject private var historyStore = WatchHistoryStore.shared
     @ObservedObject private var downloadStore = DownloadStore.shared
@@ -79,10 +83,27 @@ public struct LibraryView: View {
                                     },
                                     onCancel: {
                                         DownloadManager.shared.cancel(contentId: download.contentId)
+                                    },
+                                    onRedownload: {
+                                        redownload(download)
                                     }
                                 )
                                 .listRowBackground(Color(white: 0.08))
                                 .contextMenu {
+                                    if let fileURL = download.exportedFileURL {
+                                        Button {
+                                            revealInFiles(fileURL)
+                                        } label: {
+                                            Label(L10n.showInFiles, systemImage: "folder")
+                                        }
+                                    }
+                                    if download.isMissingFiles {
+                                        Button {
+                                            redownload(download)
+                                        } label: {
+                                            Label(L10n.redownload, systemImage: "arrow.clockwise")
+                                        }
+                                    }
                                     Button(role: .destructive) {
                                         downloadStore.remove(contentId: download.contentId)
                                     } label: {
@@ -151,7 +172,7 @@ public struct LibraryView: View {
                 #endif
             }
             .playerFullScreenPresentation(item: $offlinePlaybackItem) { item in
-                if let offlineUrl = LocalHlsServer.shared.offlineUrl(for: item.contentId)?.absoluteString {
+                if let offlineUrl = item.preferredOfflinePlaybackUrlString {
                     PlayerView(
                         streamUrl: offlineUrl,
                         title: item.title,
@@ -168,6 +189,39 @@ public struct LibraryView: View {
                 }
             }
         }
+    }
+
+    private func revealInFiles(_ fileURL: URL) {
+        #if os(iOS)
+        var components = URLComponents()
+        components.scheme = "shareddocuments"
+        components.path = fileURL.deletingLastPathComponent().path
+        if let filesURL = components.url {
+            openURL(filesURL)
+        }
+        #elseif os(macOS)
+        NSWorkspace.shared.activateFileViewerSelecting([fileURL])
+        #endif
+    }
+
+    private func redownload(_ item: OfflineDownloadItem) {
+        downloadStore.remove(contentId: item.contentId)
+        DownloadManager.shared.enqueue(
+            contentId: item.contentId,
+            contentType: item.contentType,
+            slug: item.slug,
+            title: item.title,
+            posterUrl: item.posterUrl,
+            backdropUrl: item.backdropUrl,
+            seriesTitle: item.seriesTitle,
+            episodeTitle: item.episodeTitle,
+            seasonNumber: item.seasonNumber,
+            episodeNumber: item.episodeNumber,
+            overview: item.overview,
+            year: item.year,
+            rating: item.rating,
+            runtimeMin: item.runtimeMin
+        )
     }
 }
 
@@ -224,6 +278,7 @@ private struct DownloadRow: View {
     let download: OfflineDownloadItem
     let onPlay: () -> Void
     let onCancel: () -> Void
+    let onRedownload: () -> Void
 
     var body: some View {
         HStack(spacing: 12) {
@@ -273,10 +328,24 @@ private struct DownloadRow: View {
                             .font(.system(size: 9))
                             .foregroundColor(.white.opacity(0.7))
                     }
+                } else if download.status == .exporting {
+                    let pct = download.exportProgressPercent ?? 0
+                    VStack(alignment: .leading, spacing: 2) {
+                        ProgressView(value: Double(pct), total: 100.0)
+                            .progressViewStyle(LinearProgressViewStyle(tint: .yellow))
+
+                        Text(L10n.downloadExporting(pct))
+                            .font(.system(size: 9))
+                            .foregroundColor(.yellow)
+                    }
                 } else if download.status == .resolving {
                     Text(L10n.downloadPreparing)
                         .font(.caption2)
                         .foregroundColor(.yellow)
+                } else if download.isMissingFiles {
+                    Text(L10n.downloadMissingFile)
+                        .font(.caption2)
+                        .foregroundColor(.orange)
                 } else if download.status == .failed {
                     Text(L10n.downloadFailed(download.errorMessage ?? "Error"))
                         .font(.caption2)
@@ -298,6 +367,13 @@ private struct DownloadRow: View {
                     Image(systemName: "stop.circle.fill")
                         .font(.title2)
                         .foregroundColor(.red)
+                }
+                .buttonStyle(.plain)
+            } else if download.isMissingFiles {
+                Button(action: onRedownload) {
+                    Image(systemName: "arrow.clockwise.circle.fill")
+                        .font(.title2)
+                        .foregroundColor(.orange)
                 }
                 .buttonStyle(.plain)
             }

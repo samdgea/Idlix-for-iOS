@@ -105,8 +105,6 @@
 
 /* Settings Screen */
 "settings_title" = "Settings";
-"server_backend_header" = "Backend API Server";
-"server_backend_footer" = "Direct streaming provider IDLIX API endpoint URL.";
 "server_url" = "Server URL";
 "test" = "Test";
 "testing" = "Testing...";
@@ -213,3 +211,20 @@
 "subdl_save_key" = "Save Key";
 "subdl_reset_key" = "Use Default";
 "subdl_key_saved" = "Custom SubDL API key saved";
+
+/* Playback Speed */
+"playback_speed_title" = "Playback Speed";
+"playback_speed_slow" = "0.5x (Slow)";
+"playback_speed_normal" = "1x (Normal)";
+"playback_speed_fast" = "2x (Fast)";
+
+/* Volume Boost */
+"volume_boost_title" = "Volume Boost";
+"volume_boost_normal" = "100% (Normal)";
+"volume_boost_max" = "150% (Max)";
+
+/* Offline Files Export */
+"download_exporting" = "Saving to Files... %d%%";
+"download_missing_file" = "File removed from Files";
+"show_in_files" = "Show in Files";
+"redownload" = "Download Again";

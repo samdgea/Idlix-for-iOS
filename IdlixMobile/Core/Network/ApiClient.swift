@@ -91,17 +91,14 @@ public final class ApiClient: @unchecked Sendable {
     public static let shared = ApiClient()
 
     private let userDefaults: UserDefaults
-    private let prefKeyServerUrl = "custom_backend_url"
+    /// Legacy key from when the backend URL was user-configurable; cleared on init.
+    private let legacyPrefKeyServerUrl = "custom_backend_url"
     private let prefKeyDeviceId = "device_session_id"
     private let prefKeyDohProvider = "custom_doh_provider"
 
     public static let defaultUrl = "https://z3.idlixku.com/"
     public static let defaultOrigin = "https://z3.idlixku.com"
     public static let clientVersion = "1.9.0"
-    private static let legacyDefaultUrls: Set<String> = [
-        "https://z2.idlixku.com",
-        "https://z2.idlixku.com/"
-    ]
     #if os(macOS)
         public static let userAgent = "IdlixMobile-Client/1.0 (macOS)"
     #else
@@ -133,6 +130,7 @@ public final class ApiClient: @unchecked Sendable {
         self.sessionStore = sessionStore
         self.refreshCoordinator = refreshCoordinator
         self.onTerminalAuthInvalidated = onTerminalAuthInvalidated
+        userDefaults.removeObject(forKey: legacyPrefKeyServerUrl)
 
         if let customSession = session {
             self.session = customSession
@@ -178,31 +176,12 @@ public final class ApiClient: @unchecked Sendable {
     }
 
     // MARK: - Server URL & Origin Management
+    /// The backend is fixed to `defaultUrl`; an in-memory override exists only for tests.
     public func getBaseUrl() -> String {
-        queue.sync {
-            if let cached = currentBaseUrl {
-                return cached
-            }
-
-            if let saved = userDefaults.string(forKey: prefKeyServerUrl)?.trimmingCharacters(in: .whitespacesAndNewlines),
-               !saved.isEmpty {
-                if Self.legacyDefaultUrls.contains(saved.lowercased()) {
-                    let migrated = Self.defaultUrl
-                    currentBaseUrl = migrated
-                    userDefaults.set(migrated, forKey: prefKeyServerUrl)
-                    return migrated
-                }
-                let formatted = saved.hasSuffix("/") ? saved : "\(saved)/"
-                currentBaseUrl = formatted
-                return formatted
-            }
-
-            let formatted = Self.defaultUrl.hasSuffix("/") ? Self.defaultUrl : "\(Self.defaultUrl)/"
-            currentBaseUrl = formatted
-            return formatted
-        }
+        queue.sync { currentBaseUrl ?? Self.defaultUrl }
     }
 
+    /// Not persisted. Intended for tests that point the client at a mock host.
     public func setBaseUrl(_ newUrl: String) {
         let trimmed = newUrl.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
@@ -210,7 +189,6 @@ public final class ApiClient: @unchecked Sendable {
         let formatted = trimmed.hasSuffix("/") ? trimmed : "\(trimmed)/"
         queue.sync {
             currentBaseUrl = formatted
-            userDefaults.set(formatted, forKey: prefKeyServerUrl)
         }
     }
 
@@ -433,37 +411,6 @@ public final class ApiClient: @unchecked Sendable {
             if !serverDid.isEmpty {
                 setDeviceId(serverDid)
             }
-        }
-    }
-
-    // MARK: - Backend Connection Test
-    public func testBackendConnection(targetUrl: String) async -> Result<String, Error> {
-        let trimmed = targetUrl.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else {
-            return .failure(NSError(domain: "ApiClient", code: 400, userInfo: [NSLocalizedDescriptionKey: "URL tidak boleh kosong"]))
-        }
-
-        let formatted = trimmed.hasSuffix("/") ? trimmed : "\(trimmed)/"
-        guard let url = URL(string: "\(formatted)api/movies?page=1&limit=1") else {
-            return .failure(NSError(domain: "ApiClient", code: 400, userInfo: [NSLocalizedDescriptionKey: "Format URL tidak valid"]))
-        }
-
-        let start = Date()
-        let req = createRequest(url: url)
-
-        do {
-            let (data, httpResponse) = try await executeRaw(req, allowAuthRefresh: false)
-            let duration = Int(Date().timeIntervalSince(start) * 1000)
-
-            guard (200...299).contains(httpResponse.statusCode) else {
-                return .failure(NSError(domain: "ApiClient", code: httpResponse.statusCode, userInfo: [NSLocalizedDescriptionKey: "HTTP error: \(httpResponse.statusCode)"]))
-            }
-
-            let parsed = try? JSONDecoder().decode(MovieListResponse.self, from: data)
-            let count = parsed?.data.count ?? 0
-            return .success("Terhubung sukses (\(duration)ms, \(count) item)")
-        } catch {
-            return .failure(error)
         }
     }
 }

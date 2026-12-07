@@ -5,6 +5,7 @@ public enum DownloadStatus: String, Codable, Sendable {
     case resolving = "RESOLVING"
     case downloading = "DOWNLOADING"
     case paused = "PAUSED"
+    case exporting = "EXPORTING"
     case completed = "COMPLETED"
     case failed = "FAILED"
 }
@@ -38,6 +39,11 @@ public struct OfflineDownloadItem: Identifiable, Codable, Hashable, Sendable {
     public var errorMessage: String?
     public let createdAt: Int64
     public var completedAt: Int64?
+    /// MP4 shown in the Files app, relative to `OfflineStorage.documentsRoot`.
+    public var exportedRelativePath: String?
+    /// Sidecar subtitle files next to the MP4, relative to `OfflineStorage.documentsRoot`.
+    public var exportedSubtitleRelativePaths: [String]?
+    public var exportProgressPercent: Int?
 
     public init(
         contentId: String,
@@ -66,7 +72,10 @@ public struct OfflineDownloadItem: Identifiable, Codable, Hashable, Sendable {
         downloadedBytes: Int64 = 0,
         errorMessage: String? = nil,
         createdAt: Int64 = Int64(Date().timeIntervalSince1970 * 1000),
-        completedAt: Int64? = nil
+        completedAt: Int64? = nil,
+        exportedRelativePath: String? = nil,
+        exportedSubtitleRelativePaths: [String]? = nil,
+        exportProgressPercent: Int? = nil
     ) {
         self.contentId = contentId
         self.contentType = contentType
@@ -95,6 +104,9 @@ public struct OfflineDownloadItem: Identifiable, Codable, Hashable, Sendable {
         self.errorMessage = errorMessage
         self.createdAt = createdAt
         self.completedAt = completedAt
+        self.exportedRelativePath = exportedRelativePath
+        self.exportedSubtitleRelativePaths = exportedSubtitleRelativePaths
+        self.exportProgressPercent = exportProgressPercent
     }
 
     public var isActive: Bool {
@@ -102,8 +114,27 @@ public struct OfflineDownloadItem: Identifiable, Codable, Hashable, Sendable {
     }
 
     public var resolvedDownloadDir: URL {
-        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-        return docs.appendingPathComponent("Downloads/\(contentId)", isDirectory: true)
+        OfflineStorage.internalDirectory(for: contentId)
+    }
+
+    public var exportedFileURL: URL? {
+        guard let relative = exportedRelativePath, !relative.isEmpty else { return nil }
+        let url = OfflineStorage.documentsURL(forRelativePath: relative)
+        return FileManager.default.fileExists(atPath: url.path) ? url : nil
+    }
+
+    public var exportedSubtitleURLs: [URL] {
+        (exportedSubtitleRelativePaths ?? []).map { OfflineStorage.documentsURL(forRelativePath: $0) }
+    }
+
+    public var hasHlsFiles: Bool {
+        resolvedPlaylistPath != nil
+    }
+
+    /// The download finished but both the MP4 and the HLS files are gone,
+    /// typically because the user deleted the MP4 from the Files app.
+    public var isMissingFiles: Bool {
+        status == .completed && exportedFileURL == nil && !hasHlsFiles
     }
 
     public var resolvedPlaylistPath: String? {
@@ -119,10 +150,22 @@ public struct OfflineDownloadItem: Identifiable, Codable, Hashable, Sendable {
 
     public var resolvedSubtitles: [SubtitleTrack] {
         localSubtitles.map { sub in
+            if !sub.path.hasPrefix("/") {
+                let docCandidate = OfflineStorage.documentsURL(forRelativePath: sub.path).path
+                if FileManager.default.fileExists(atPath: docCandidate) {
+                    return SubtitleTrack(lang: sub.lang, label: sub.label, path: docCandidate)
+                }
+            }
             if FileManager.default.fileExists(atPath: sub.path) {
                 return sub
             }
             let fileName = URL(fileURLWithPath: sub.path).lastPathComponent
+            if let exportedDir = exportedFileURL?.deletingLastPathComponent() {
+                let sidecar = exportedDir.appendingPathComponent(fileName).path
+                if FileManager.default.fileExists(atPath: sidecar) {
+                    return SubtitleTrack(lang: sub.lang, label: sub.label, path: sidecar)
+                }
+            }
             let candidate1 = resolvedDownloadDir.appendingPathComponent("subtitles").appendingPathComponent(fileName).path
             if FileManager.default.fileExists(atPath: candidate1) {
                 return SubtitleTrack(lang: sub.lang, label: sub.label, path: candidate1)
@@ -136,8 +179,18 @@ public struct OfflineDownloadItem: Identifiable, Codable, Hashable, Sendable {
     }
 
     public var isPlayableOffline: Bool {
-        guard status == .completed, let path = resolvedPlaylistPath else { return false }
-        return FileManager.default.fileExists(atPath: path)
+        guard status == .completed || status == .exporting else { return false }
+        return exportedFileURL != nil || hasHlsFiles
+    }
+
+    public var preferredOfflinePlaybackUrlString: String? {
+        if let mp4 = exportedFileURL {
+            return mp4.absoluteString
+        }
+        if hasHlsFiles {
+            return LocalHlsServer.shared.offlineUrl(for: contentId)?.absoluteString
+        }
+        return nil
     }
 
     public var formattedSize: String {

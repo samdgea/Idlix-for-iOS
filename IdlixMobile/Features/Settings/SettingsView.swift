@@ -5,7 +5,6 @@ public struct SettingsView: View {
     @ObservedObject private var authStore = AuthSessionStore.shared
     @ObservedObject private var subdlStore = SubdlSettingsStore.shared
 
-    @State private var serverUrl: String = ApiClient.shared.getBaseUrl()
     @State private var deviceId: String = ApiClient.shared.deviceId
     @State private var selectedDns: DoHProvider = ApiClient.shared.getDnsProvider()
 
@@ -15,8 +14,6 @@ public struct SettingsView: View {
     @State private var isTestingSubdl: Bool = false
     @State private var subdlSaveNotice: String?
 
-    @State private var testResult: String?
-    @State private var isTestingConnection: Bool = false
     @State private var cacheClearedNotice = false
 
     public init() {}
@@ -183,38 +180,6 @@ public struct SettingsView: View {
                 .onChange(of: selectedDns) { _, newValue in
                     ApiClient.shared.setDnsProvider(newValue)
                 }
-
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(L10n.serverBackendHeader)
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-
-                    HStack {
-                        TextField("https://...", text: $serverUrl)
-                            .autocorrectionDisabled()
-                            .disableAutocapitalization()
-
-                        Button(action: {
-                            ApiClient.shared.setBaseUrl(serverUrl)
-                            testConnection()
-                        }) {
-                            if isTestingConnection {
-                                ProgressView()
-                                    .progressViewStyle(CircularProgressViewStyle())
-                            } else {
-                                Text(L10n.test)
-                                    .font(.caption.bold())
-                                    .foregroundColor(.yellow)
-                            }
-                        }
-                    }
-
-                    if let result = testResult {
-                        Text(result)
-                            .font(.caption2)
-                            .foregroundColor(result.contains("HTTP 200") || result.contains("sukses") || result.contains("connected") ? .green : .red)
-                    }
-                }
             }
 
             // Sesi Perangkat
@@ -367,24 +332,6 @@ public struct SettingsView: View {
                     subdlTestResult = msg
                 case .failure(let err):
                     subdlTestResult = L10n.failedStatus(err.localizedDescription)
-                }
-            }
-        }
-    }
-
-    private func testConnection() {
-        isTestingConnection = true
-        testResult = nil
-
-        Task {
-            let res = await ApiClient.shared.testBackendConnection(targetUrl: serverUrl)
-            await MainActor.run {
-                isTestingConnection = false
-                switch res {
-                case .success(let msg):
-                    testResult = msg
-                case .failure(let err):
-                    testResult = L10n.failedStatus(err.localizedDescription)
                 }
             }
         }

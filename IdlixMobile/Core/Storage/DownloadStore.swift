@@ -11,6 +11,7 @@ public final class DownloadStore: ObservableObject {
     @Published public private(set) var downloads: [OfflineDownloadItem] = []
 
     private init() {
+        OfflineStorage.migrateLegacyInternalStorage()
         let appSupport = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         try? fileManager.createDirectory(at: appSupport, withIntermediateDirectories: true)
         self.storeURL = appSupport.appendingPathComponent("downloads_v1.json")
@@ -64,11 +65,7 @@ public final class DownloadStore: ObservableObject {
 
     public func remove(contentId: String) {
         if let item = getItem(contentId: contentId) {
-            try? fileManager.removeItem(at: item.resolvedDownloadDir)
-            if let path = item.localPlaylistPath {
-                let dir = URL(fileURLWithPath: path).deletingLastPathComponent()
-                try? fileManager.removeItem(at: dir)
-            }
+            removeFiles(for: item)
         }
         downloads.removeAll { $0.contentId == contentId }
         persist()
@@ -76,13 +73,27 @@ public final class DownloadStore: ObservableObject {
 
     public func clearAll() {
         for item in downloads {
-            try? fileManager.removeItem(at: item.resolvedDownloadDir)
-            if let path = item.localPlaylistPath {
-                let dir = URL(fileURLWithPath: path).deletingLastPathComponent()
-                try? fileManager.removeItem(at: dir)
-            }
+            removeFiles(for: item)
         }
         downloads.removeAll()
         persist()
+    }
+
+    private func removeFiles(for item: OfflineDownloadItem) {
+        try? fileManager.removeItem(at: item.resolvedDownloadDir)
+        if let path = item.localPlaylistPath {
+            let dir = URL(fileURLWithPath: path).deletingLastPathComponent()
+            if dir.standardizedFileURL.path != OfflineStorage.documentsRoot.standardizedFileURL.path {
+                try? fileManager.removeItem(at: dir)
+            }
+        }
+        if let rel = item.exportedRelativePath, !rel.isEmpty {
+            let exportedURL = OfflineStorage.documentsURL(forRelativePath: rel)
+            try? fileManager.removeItem(at: exportedURL)
+            for subURL in item.exportedSubtitleURLs {
+                try? fileManager.removeItem(at: subURL)
+            }
+            OfflineStorage.pruneEmptyFolders(startingAt: exportedURL.deletingLastPathComponent())
+        }
     }
 }

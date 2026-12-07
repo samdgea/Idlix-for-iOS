@@ -105,8 +105,6 @@
 
 /* Layar Pengaturan */
 "settings_title" = "Pengaturan";
-"server_backend_header" = "Server Backend URL";
-"server_backend_footer" = "URL endpoint langsung ke streaming provider IDLIX.";
 "server_url" = "URL Server";
 "test" = "Uji";
 "testing" = "Menguji...";
@@ -213,3 +211,20 @@
 "subdl_save_key" = "Simpan Key";
 "subdl_reset_key" = "Pakai Default";
 "subdl_key_saved" = "API key SubDL custom tersimpan";
+
+/* Playback Speed */
+"playback_speed_title" = "Kecepatan Pemutaran";
+"playback_speed_slow" = "0.5x (Lambat)";
+"playback_speed_normal" = "1x (Normal)";
+"playback_speed_fast" = "2x (Cepat)";
+
+/* Volume Boost */
+"volume_boost_title" = "Boost Volume";
+"volume_boost_normal" = "100% (Normal)";
+"volume_boost_max" = "150% (Maks)";
+
+/* Offline Files Export */
+"download_exporting" = "Menyimpan ke Files... %d%%";
+"download_missing_file" = "File dihapus dari Files";
+"show_in_files" = "Tampilkan di Files";
+"redownload" = "Unduh Ulang";

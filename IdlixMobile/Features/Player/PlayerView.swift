@@ -180,6 +180,10 @@ public struct PlayerView: View {
                     onOpenSubtitlePicker: {
                         viewModel.isShowingSubtitlePicker = true
                     },
+                    playbackSpeed: viewModel.playbackSpeed,
+                    onSelectSpeed: { speed in
+                        viewModel.setPlaybackSpeed(speed)
+                    },
                     onDismiss: {
                         viewModel.cleanup()
                         onDismiss()
@@ -267,12 +271,21 @@ public struct PlayerView: View {
         }
         .onKeyPress(.upArrow) {
             viewModel.adjustVolume(delta: 0.1)
-            showMacHud(icon: "speaker.wave.3.fill", text: "\(Int((viewModel.volume * 100).rounded()))%")
+            let icon = viewModel.isVolumeBoosted ? "speaker.plus.fill" : "speaker.wave.3.fill"
+            showMacHud(icon: icon, text: "\(Int((viewModel.volume * 100).rounded()))%")
             return .handled
         }
         .onKeyPress(.downArrow) {
             viewModel.adjustVolume(delta: -0.1)
-            showMacHud(icon: viewModel.volume <= 0.01 ? "speaker.slash.fill" : "speaker.wave.1.fill", text: "\(Int((viewModel.volume * 100).rounded()))%")
+            let icon: String
+            if viewModel.volume <= 0.01 {
+                icon = "speaker.slash.fill"
+            } else if viewModel.isVolumeBoosted {
+                icon = "speaker.plus.fill"
+            } else {
+                icon = "speaker.wave.1.fill"
+            }
+            showMacHud(icon: icon, text: "\(Int((viewModel.volume * 100).rounded()))%")
             return .handled
         }
         .onKeyPress(.escape) {
@@ -284,8 +297,14 @@ public struct PlayerView: View {
             }
             return .handled
         }
-        .onKeyPress(characters: CharacterSet(charactersIn: "fFmMpPcC")) { press in
+        .onKeyPress(characters: CharacterSet(charactersIn: "fFmMpPcC<>,.")) { press in
             switch press.characters.lowercased() {
+            case "<", ",", ">", ".":
+                let delta = (press.characters == "<" || press.characters == ",") ? -1 : 1
+                let newSpeed = viewModel.playbackSpeed.stepped(by: delta)
+                viewModel.setPlaybackSpeed(newSpeed)
+                showMacHud(icon: "gauge.with.dots.needle.33percent", text: newSpeed.shortLabel)
+                return .handled
             case "f":
                 MacWindowHelper.toggleFullScreen()
                 return .handled
@@ -487,7 +506,7 @@ public final class DirectPlaybackLauncher: ObservableObject {
         let fallbackSlug = isSeries ? nil : item.slug
 
         if let offline = DownloadStore.shared.findPlayableOffline(contentId: item.contentId, slug: fallbackSlug),
-           let offlineUrl = LocalHlsServer.shared.offlineUrl(for: offline.contentId)?.absoluteString {
+           let offlineUrl = offline.preferredOfflinePlaybackUrlString {
             activeSession = DirectPlaybackSession(
                 streamUrl: offlineUrl,
                 title: offline.title,

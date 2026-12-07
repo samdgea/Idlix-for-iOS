@@ -341,7 +341,11 @@ public struct DetailView: View {
                                                     }
 
                                                     if let dl = epDownload {
-                                                        if dl.isPlayableOffline {
+                                                        if dl.status == .exporting {
+                                                            Text(L10n.downloadExporting(dl.exportProgressPercent ?? 0))
+                                                                .font(.system(size: 10, weight: .semibold))
+                                                                .foregroundColor(.yellow)
+                                                        } else if dl.isPlayableOffline {
                                                             Text("\(dl.qualityLabel) • \(dl.formattedSize)")
                                                                 .font(.system(size: 10, weight: .semibold))
                                                                 .foregroundColor(.green)

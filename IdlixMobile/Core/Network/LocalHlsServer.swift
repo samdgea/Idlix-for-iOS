@@ -507,8 +507,7 @@ public final class LocalHlsServer: @unchecked Sendable {
             return
         }
 
-        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-        let downloadDir = docs.appendingPathComponent("Downloads/\(contentId)", isDirectory: true)
+        let downloadDir = OfflineStorage.internalDirectory(for: contentId)
         let isRawMediaAlias = (relativeFilePath == "raw-media.m3u8")
         let actualRelativePath = isRawMediaAlias ? "playlist.m3u8" : relativeFilePath
         let targetFile = downloadDir.appendingPathComponent(actualRelativePath)

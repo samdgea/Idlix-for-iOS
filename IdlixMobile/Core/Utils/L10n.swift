@@ -139,8 +139,6 @@ public enum L10n {
 
     // MARK: - Settings Screen
     public static var settingsTitle: String { tr("settings_title") }
-    public static var serverBackendHeader: String { tr("server_backend_header") }
-    public static var serverBackendFooter: String { tr("server_backend_footer") }
     public static var serverUrl: String { tr("server_url") }
     public static var test: String { tr("test") }
     public static var testing: String { tr("testing") }
@@ -237,4 +235,21 @@ public enum L10n {
         tr("account_device_limit_message", current, limit)
     }
     public static var accountReplaceSession: String { tr("account_replace_session") }
+
+    // MARK: - Playback Speed
+    public static var playbackSpeedTitle: String { tr("playback_speed_title") }
+    public static var playbackSpeedSlow: String { tr("playback_speed_slow") }
+    public static var playbackSpeedNormal: String { tr("playback_speed_normal") }
+    public static var playbackSpeedFast: String { tr("playback_speed_fast") }
+
+    // MARK: - Volume Boost
+    public static var volumeBoostTitle: String { tr("volume_boost_title") }
+    public static var volumeBoostNormal: String { tr("volume_boost_normal") }
+    public static var volumeBoostMax: String { tr("volume_boost_max") }
+
+    // MARK: - Offline Files Export
+    public static func downloadExporting(_ percent: Int) -> String { tr("download_exporting", percent) }
+    public static var downloadMissingFile: String { tr("download_missing_file") }
+    public static var showInFiles: String { tr("show_in_files") }
+    public static var redownload: String { tr("redownload") }
 }

@@ -2,6 +2,221 @@ import SwiftUI
 import AVKit
 import AVFoundation
 import Combine
+import MediaToolbox
+import os
+
+public enum VolumeBoostPreset: Float, CaseIterable, Identifiable, Sendable {
+    case normal = 1.0
+    case boost115 = 1.15
+    case boost125 = 1.25
+    case boost135 = 1.35
+    case boost150 = 1.5
+
+    public var id: Float { rawValue }
+
+    public var percent: Int {
+        Int((rawValue * 100).rounded())
+    }
+
+    public var shortLabel: String {
+        "\(percent)%"
+    }
+
+    public var menuLabel: String {
+        switch self {
+        case .normal: return L10n.volumeBoostNormal
+        case .boost150: return L10n.volumeBoostMax
+        default: return "\(percent)%"
+        }
+    }
+}
+
+/// Real-time PCM audio gain booster (100%–150%) using MTAudioProcessingTap with soft-knee limiting.
+public final class AudioVolumeBooster {
+    private struct TapState {
+        var gain: Float = 1.0
+        var isFloat32: Bool = true
+        var isSignedInt16: Bool = false
+    }
+
+    private final class TapStorage {
+        let state = OSAllocatedUnfairLock(initialState: TapState())
+    }
+
+    private let storage = TapStorage()
+    private weak var attachedItem: AVPlayerItem?
+    private var attachedTrackID: CMPersistentTrackID?
+
+    public init() {}
+
+    public func setGain(_ gain: Float) {
+        let clamped = min(max(gain, 1.0), PlayerViewModel.maxVolume)
+        storage.state.withLock { $0.gain = clamped }
+    }
+
+    public var currentGain: Float {
+        storage.state.withLock { $0.gain }
+    }
+
+    public var isAttached: Bool {
+        attachedItem != nil && attachedTrackID != nil
+    }
+
+    /// Applies linear gain with a soft-knee limiter above 0.85 so peaks never harsh-clip.
+    public static func applyGain(_ sample: Float, gain: Float) -> Float {
+        guard gain > 1.0001 else { return sample }
+        let amplified = sample * gain
+        let threshold: Float = 0.85
+        let absVal = abs(amplified)
+        if absVal <= threshold {
+            return amplified
+        }
+        let headroom: Float = 1.0 - threshold
+        let limited = threshold + headroom * tanhf((absVal - threshold) / headroom)
+        return amplified >= 0 ? min(limited, 1.0) : max(-limited, -1.0)
+    }
+
+    @MainActor
+    public func attachIfNeeded(to item: AVPlayerItem) async {
+        let candidateTrack: AVAssetTrack?
+        if let itemTrack = item.tracks.compactMap(\.assetTrack).first(where: { $0.mediaType == .audio }) {
+            candidateTrack = itemTrack
+        } else {
+            candidateTrack = try? await item.asset.loadTracks(withMediaType: .audio).first
+        }
+
+        guard let audioTrack = candidateTrack else { return }
+        if attachedItem === item && attachedTrackID == audioTrack.trackID && item.audioMix != nil {
+            return
+        }
+
+        var callbacks = MTAudioProcessingTapCallbacks(
+            version: kMTAudioProcessingTapCallbacksVersion_0,
+            clientInfo: Unmanaged.passRetained(storage).toOpaque(),
+            init: { _, clientInfo, tapStorageOut in
+                tapStorageOut.pointee = clientInfo
+            },
+            finalize: { tap in
+                let rawStorage = MTAudioProcessingTapGetStorage(tap)
+                Unmanaged<TapStorage>.fromOpaque(rawStorage).release()
+            },
+            prepare: { tap, _, processingFormat in
+                let rawStorage = MTAudioProcessingTapGetStorage(tap)
+                let box = Unmanaged<TapStorage>.fromOpaque(rawStorage).takeUnretainedValue()
+                let asbd = processingFormat.pointee
+                let isLinearPCM = asbd.mFormatID == kAudioFormatLinearPCM
+                let isFloat = isLinearPCM && (asbd.mFormatFlags & kAudioFormatFlagIsFloat) != 0 && asbd.mBitsPerChannel == 32
+                let isInt16 = isLinearPCM && (asbd.mFormatFlags & kAudioFormatFlagIsSignedInteger) != 0 && asbd.mBitsPerChannel == 16
+                box.state.withLock {
+                    $0.isFloat32 = isFloat
+                    $0.isSignedInt16 = isInt16
+                }
+            },
+            unprepare: { _ in },
+            process: { tap, numberFrames, _, bufferListInOut, numberFramesOut, flagsOut in
+                let status = MTAudioProcessingTapGetSourceAudio(
+                    tap,
+                    numberFrames,
+                    bufferListInOut,
+                    flagsOut,
+                    nil,
+                    numberFramesOut
+                )
+                guard status == noErr else { return }
+
+                let rawStorage = MTAudioProcessingTapGetStorage(tap)
+                let box = Unmanaged<TapStorage>.fromOpaque(rawStorage).takeUnretainedValue()
+                let snapshot = box.state.withLock { $0 }
+                guard snapshot.gain > 1.0001 else { return }
+
+                let buffers = UnsafeMutableAudioBufferListPointer(bufferListInOut)
+                if snapshot.isFloat32 {
+                    for buffer in buffers {
+                        guard let data = buffer.mData else { continue }
+                        let count = Int(buffer.mDataByteSize) / MemoryLayout<Float>.size
+                        let samples = data.bindMemory(to: Float.self, capacity: count)
+                        for i in 0..<count {
+                            samples[i] = AudioVolumeBooster.applyGain(samples[i], gain: snapshot.gain)
+                        }
+                    }
+                } else if snapshot.isSignedInt16 {
+                    let scale = Float(Int16.max)
+                    for buffer in buffers {
+                        guard let data = buffer.mData else { continue }
+                        let count = Int(buffer.mDataByteSize) / MemoryLayout<Int16>.size
+                        let samples = data.bindMemory(to: Int16.self, capacity: count)
+                        for i in 0..<count {
+                            let normalized = Float(samples[i]) / scale
+                            let boosted = AudioVolumeBooster.applyGain(normalized, gain: snapshot.gain)
+                            let clampedInt = max(Float(Int16.min), min(Float(Int16.max), (boosted * scale).rounded()))
+                            samples[i] = Int16(clampedInt)
+                        }
+                    }
+                }
+            }
+        )
+
+        var tapOut: MTAudioProcessingTap?
+        let status = MTAudioProcessingTapCreate(
+            kCFAllocatorDefault,
+            &callbacks,
+            kMTAudioProcessingTapCreationFlag_PreEffects,
+            &tapOut
+        )
+
+        guard status == noErr, let tap = tapOut else {
+            return
+        }
+
+        let inputParams = AVMutableAudioMixInputParameters(track: audioTrack)
+        inputParams.audioTapProcessor = tap
+        let audioMix = AVMutableAudioMix()
+        audioMix.inputParameters = [inputParams]
+
+        item.audioMix = audioMix
+        attachedItem = item
+        attachedTrackID = audioTrack.trackID
+    }
+
+    @MainActor
+    public func detach() {
+        attachedItem?.audioMix = nil
+        attachedItem = nil
+        attachedTrackID = nil
+        setGain(1.0)
+    }
+}
+
+public enum PlaybackSpeed: Float, CaseIterable, Identifiable, Sendable {
+    case slow = 0.5
+    case normal = 1.0
+    case fast = 2.0
+
+    public var id: Float { rawValue }
+
+    public var shortLabel: String {
+        switch self {
+        case .slow: return "0.5x"
+        case .normal: return "1x"
+        case .fast: return "2x"
+        }
+    }
+
+    public var menuLabel: String {
+        switch self {
+        case .slow: return L10n.playbackSpeedSlow
+        case .normal: return L10n.playbackSpeedNormal
+        case .fast: return L10n.playbackSpeedFast
+        }
+    }
+
+    public func stepped(by delta: Int) -> PlaybackSpeed {
+        let all = Self.allCases
+        guard let idx = all.firstIndex(of: self) else { return self }
+        let next = min(max(idx + delta, 0), all.count - 1)
+        return all[next]
+    }
+}
 
 @MainActor
 public final class PlayerViewModel: ObservableObject {
@@ -25,16 +240,26 @@ public final class PlayerViewModel: ObservableObject {
     @Published public var isShowingSubtitlePicker: Bool = false
     @Published public var selectedSubtitle: SubtitleTrack?
     @Published public var cues: [SubtitleCue] = []
+    public nonisolated static let maxVolume: Float = 1.5
+
     @Published public var volume: Float = 1.0
     @Published public var isMuted: Bool = false
+    @Published public private(set) var playbackSpeed: PlaybackSpeed = .normal
     public private(set) var isOfflinePlayback: Bool = false
+
+    public var isVolumeBoosted: Bool {
+        volume > 1.001
+    }
 
     private var timeObserverToken: Any?
     private var itemStatusObserver: NSKeyValueObservation?
+    private var itemTracksObserver: NSKeyValueObservation?
     private var timeControlStatusObserver: NSKeyValueObservation?
     private var pipActiveCancellable: AnyCancellable?
     private var bufferingDebounceTask: Task<Void, Never>?
     private var subtitleLoadTask: Task<Void, Never>?
+    private var audioBoostAttachTask: Task<Void, Never>?
+    private let audioBooster = AudioVolumeBooster()
     private var cachedLegibleGroup: AVMediaSelectionGroup?
     private var cachedPipSubtitleOption: AVMediaSelectionOption?
     private var userPaused: Bool = false
@@ -85,7 +310,15 @@ public final class PlayerViewModel: ObservableObject {
         self.isOfflinePlayback = isOffline
 
         if isOffline {
-            playbackUrl = LocalHlsServer.shared.offlineUrl(for: contentId)
+            if trimmedUrl.hasPrefix("file://"), let fileUrl = URL(string: trimmedUrl), FileManager.default.fileExists(atPath: fileUrl.path) {
+                playbackUrl = fileUrl
+            } else if trimmedUrl.hasPrefix("/"), FileManager.default.fileExists(atPath: trimmedUrl) {
+                playbackUrl = URL(fileURLWithPath: trimmedUrl)
+            } else if let exportedUrl = DownloadStore.shared.getItem(contentId: contentId)?.exportedFileURL {
+                playbackUrl = exportedUrl
+            } else {
+                playbackUrl = LocalHlsServer.shared.offlineUrl(for: contentId)
+            }
         } else if trimmedUrl.contains("127.0.0.1:") {
             playbackUrl = URL(string: trimmedUrl)
         } else if trimmedUrl.hasPrefix("http://") || trimmedUrl.hasPrefix("https://") {
@@ -144,17 +377,27 @@ public final class PlayerViewModel: ObservableObject {
         }
 
         let item = AVPlayerItem(asset: asset)
+        item.audioTimePitchAlgorithm = .timeDomain
         if isOffline {
             item.preferredForwardBufferDuration = 15.0
         }
         let avPlayer = AVPlayer(playerItem: item)
+        avPlayer.defaultRate = playbackSpeed.rawValue
         avPlayer.automaticallyWaitsToMinimizeStalling = !isOffline
         avPlayer.appliesMediaSelectionCriteriaAutomatically = false
-        avPlayer.volume = volume
+        avPlayer.volume = min(volume, 1.0)
         avPlayer.isMuted = isMuted
+        audioBooster.setGain(volume > 1.0 ? volume : 1.0)
         self.userPaused = false
         self.isPlaying = false
         self.player = avPlayer
+
+        itemTracksObserver = item.observe(\.tracks, options: [.new]) { [weak self] currentItem, _ in
+            Task { @MainActor [weak self] in
+                guard let self, self.volume > 1.001 else { return }
+                await self.audioBooster.attachIfNeeded(to: currentItem)
+            }
+        }
 
         itemStatusObserver = item.observe(\.status, options: [.new]) { [weak self] currentItem, _ in
             Task { @MainActor [weak self] in
@@ -180,6 +423,9 @@ public final class PlayerViewModel: ObservableObject {
                         self.startPlayback()
                     }
                     await self.loadAndSyncPipSubtitleSelection()
+                    if self.volume > 1.001 {
+                        await self.audioBooster.attachIfNeeded(to: currentItem)
+                    }
                 case .failed:
                     self.bufferingDebounceTask?.cancel()
                     self.bufferingDebounceTask = nil
@@ -278,9 +524,18 @@ public final class PlayerViewModel: ObservableObject {
     private func startPlayback() {
         guard let player = player else { return }
         if isOfflinePlayback {
-            player.playImmediately(atRate: 1.0)
+            player.playImmediately(atRate: playbackSpeed.rawValue)
         } else {
             player.play()
+        }
+    }
+
+    public func setPlaybackSpeed(_ speed: PlaybackSpeed) {
+        playbackSpeed = speed
+        guard let player else { return }
+        player.defaultRate = speed.rawValue
+        if player.rate != 0 {
+            player.rate = speed.rawValue
         }
     }
 
@@ -328,13 +583,22 @@ public final class PlayerViewModel: ObservableObject {
     }
 
     public func setVolume(_ newVolume: Float) {
-        let clamped = min(max(newVolume, 0.0), 1.0)
+        let clamped = min(max(newVolume, 0.0), Self.maxVolume)
         volume = clamped
         if clamped > 0 && isMuted {
             isMuted = false
             player?.isMuted = false
         }
-        player?.volume = clamped
+        player?.volume = min(clamped, 1.0)
+        audioBooster.setGain(clamped > 1.0 ? clamped : 1.0)
+
+        if clamped > 1.001, let item = player?.currentItem, !audioBooster.isAttached {
+            audioBoostAttachTask?.cancel()
+            audioBoostAttachTask = Task { @MainActor [weak self] in
+                guard let self else { return }
+                await self.audioBooster.attachIfNeeded(to: item)
+            }
+        }
     }
 
     public func adjustVolume(delta: Float) {
@@ -414,9 +678,10 @@ public final class PlayerViewModel: ObservableObject {
         request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
         let (data, response) = try await ApiClient.shared.session.data(for: request)
 
+        if let httpResp = response as? HTTPURLResponse, !(200...299).contains(httpResp.statusCode) {
             if primaryUrlString != urlString, let originalUrl = URL(string: urlString) {
                 var fallbackReq = URLRequest(url: originalUrl)
-                fallbackReq.setValue(subUserAgent, forHTTPHeaderField: "User-Agent")
+                fallbackReq.setValue(userAgent, forHTTPHeaderField: "User-Agent")
                 let (fallbackData, fallbackResp) = try await ApiClient.shared.session.data(for: fallbackReq)
                 if let fbHttp = fallbackResp as? HTTPURLResponse, (200...299).contains(fbHttp.statusCode) {
                     return fallbackData
@@ -554,6 +819,9 @@ public final class PlayerViewModel: ObservableObject {
         bufferingDebounceTask = nil
         subtitleLoadTask?.cancel()
         subtitleLoadTask = nil
+        audioBoostAttachTask?.cancel()
+        audioBoostAttachTask = nil
+        audioBooster.detach()
         pipActiveCancellable?.cancel()
         pipActiveCancellable = nil
         PipManager.shared.onWillStartPip = nil
@@ -568,6 +836,8 @@ public final class PlayerViewModel: ObservableObject {
         }
         itemStatusObserver?.invalidate()
         itemStatusObserver = nil
+        itemTracksObserver?.invalidate()
+        itemTracksObserver = nil
         timeControlStatusObserver?.invalidate()
         timeControlStatusObserver = nil
 

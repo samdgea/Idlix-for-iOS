@@ -26,3 +26,8 @@ Carthage/Build/
 
 # Local codebase tooling
 .codebase-memory/
+
+# Distribution files
+dist/
+*.app
+*.ipa
