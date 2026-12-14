@@ -33,7 +33,7 @@ final class AuthContractTests: XCTestCase {
     func testPersistentCookieStorePreservesDidOnClearAuthCookies() throws {
         let storage = InMemorySecureStorage()
         let cookieStore = PersistentCookieStore(storage: storage, syncToSystemStorage: false)
-        let url = try XCTUnwrap(URL(string: "https://z3.idlixku.com/api/auth/login"))
+        let url = try XCTUnwrap(URL(string: "https://z4.idlixku.com/api/auth/login"))
 
         cookieStore.upsertCookie(url: url, name: "did", value: "device1234567890abcdef")
 

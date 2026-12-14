@@ -96,8 +96,8 @@ public final class ApiClient: @unchecked Sendable {
     private let prefKeyDeviceId = "device_session_id"
     private let prefKeyDohProvider = "custom_doh_provider"
 
-    public static let defaultUrl = "https://z3.idlixku.com/"
-    public static let defaultOrigin = "https://z3.idlixku.com"
+    public static let defaultUrl = "https://z4.idlixku.com/"
+    public static let defaultOrigin = "https://z4.idlixku.com"
     public static let clientVersion = "1.9.0"
     #if os(macOS)
         public static let userAgent = "IdlixMobile-Client/1.0 (macOS)"

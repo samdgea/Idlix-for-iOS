@@ -46,7 +46,7 @@ final class Z3PlaybackContractTests: XCTestCase {
         super.tearDown()
     }
 
-    private func makeTestRepository(baseUrl: String = "https://z3.idlixku.com/") -> (IdlixRepository, ApiClient) {
+    private func makeTestRepository(baseUrl: String = "https://z4.idlixku.com/") -> (IdlixRepository, ApiClient) {
         let config = URLSessionConfiguration.ephemeral
         config.protocolClasses = [MockURLProtocol.self]
         let session = URLSession(configuration: config)
@@ -170,12 +170,12 @@ final class Z3PlaybackContractTests: XCTestCase {
 
     func testExtractOriginAndRedeemCandidates() {
         XCTAssertEqual(
-            ApiClient.extractOrigin(from: URL(string: "https://z3.idlixku.com/api/watch/play-info/movie/1")!),
-            "https://z3.idlixku.com"
+            ApiClient.extractOrigin(from: URL(string: "https://z4.idlixku.com/api/watch/play-info/movie/1")!),
+            "https://z4.idlixku.com"
         )
         XCTAssertEqual(
-            ApiClient.extractOrigin(from: URL(string: "https://z3.idlixku.com:443/api/movies")!),
-            "https://z3.idlixku.com"
+            ApiClient.extractOrigin(from: URL(string: "https://z4.idlixku.com:443/api/movies")!),
+            "https://z4.idlixku.com"
         )
         XCTAssertEqual(
             ApiClient.extractOrigin(from: URL(string: "https://z4.idlixku.com:8443/api/movies")!),
@@ -185,9 +185,9 @@ final class Z3PlaybackContractTests: XCTestCase {
         let (repo, _) = makeTestRepository()
         let candidates = repo.buildRedeemCandidateUrls(
             rawRedeemUrl: "/watch/session/redeem",
-            baseUrl: "https://z3.idlixku.com"
+            baseUrl: "https://z4.idlixku.com"
         )
-        XCTAssertEqual(candidates.first, "https://z3.idlixku.com/api/watch/session/redeem")
+        XCTAssertEqual(candidates.first, "https://z4.idlixku.com/api/watch/session/redeem")
         XCTAssertTrue(candidates.contains("https://e2e.majorplay.net/api/play"))
     }
 
@@ -200,7 +200,7 @@ final class Z3PlaybackContractTests: XCTestCase {
         MockURLProtocol.requestHandler = { request in
             let url = request.url!
             if url.path.contains("/api/watch/play-info/movie/m1") {
-                let finalUrl = URL(string: "https://z3.idlixku.com/api/watch/play-info/movie/m1")!
+                let finalUrl = URL(string: "https://z4.idlixku.com/api/watch/play-info/movie/m1")!
                 let body = """
                 {
                   "kind": "gate",
@@ -217,10 +217,10 @@ final class Z3PlaybackContractTests: XCTestCase {
                 return (response, body)
             }
 
-            if url.absoluteString == "https://z3.idlixku.com/api/watch/session/claim" {
+            if url.absoluteString == "https://z4.idlixku.com/api/watch/session/claim" {
                 XCTAssertEqual(request.httpMethod, "POST")
-                XCTAssertEqual(request.value(forHTTPHeaderField: "Origin"), "https://z3.idlixku.com")
-                XCTAssertEqual(request.value(forHTTPHeaderField: "Referer"), "https://z3.idlixku.com/")
+                XCTAssertEqual(request.value(forHTTPHeaderField: "Origin"), "https://z4.idlixku.com")
+                XCTAssertEqual(request.value(forHTTPHeaderField: "Referer"), "https://z4.idlixku.com/")
 
                 claimCallCount += 1
                 let body: Data
@@ -244,7 +244,7 @@ final class Z3PlaybackContractTests: XCTestCase {
                 return (response, body)
             }
 
-            if url.absoluteString == "https://z3.idlixku.com/api/watch/session/redeem" {
+            if url.absoluteString == "https://z4.idlixku.com/api/watch/session/redeem" {
                 let body = """
                 {
                   "url": "https://cdn.example.com/master.m3u8",
@@ -273,11 +273,11 @@ final class Z3PlaybackContractTests: XCTestCase {
         )
 
         XCTAssertEqual(countdownValues, [2, 1, 0], "Countdown must emit 0 before Turnstile & claim")
-        XCTAssertEqual(receivedChallenge?.originUrl, "https://z3.idlixku.com")
+        XCTAssertEqual(receivedChallenge?.originUrl, "https://z4.idlixku.com")
         XCTAssertEqual(receivedChallenge?.siteKey, "0x4AAAAAAB4OxS-c9fV6wteq")
         XCTAssertEqual(claimCallCount, 2)
         XCTAssertEqual(resolved.hlsMasterUrl, "https://cdn.example.com/master.m3u8")
-        XCTAssertEqual(resolved.resolvedOrigin, "https://z3.idlixku.com")
+        XCTAssertEqual(resolved.resolvedOrigin, "https://z4.idlixku.com")
     }
 
     func testResolveStreamFailFastOnTitleLimit403() async {
