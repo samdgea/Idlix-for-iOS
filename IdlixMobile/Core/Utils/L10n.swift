@@ -136,6 +136,12 @@ public enum L10n {
     public static func downloadFailed(_ err: String) -> String { tr("download_failed_format", err) }
     public static var downloadPaused: String { tr("download_paused") }
     public static var delete: String { tr("delete") }
+    public static var clearAllDownloadsTitle: String { tr("clear_all_downloads_title") }
+    public static var clearAllDownloadsMessageBoth: String { tr("clear_all_downloads_message_both") }
+    public static var clearAllDownloadsMessageMovies: String { tr("clear_all_downloads_message_movies") }
+    public static var clearAllDownloadsMessageSeries: String { tr("clear_all_downloads_message_series") }
+    public static var deleteDownloadTitle: String { tr("delete_download_title") }
+    public static func deleteDownloadMessage(_ title: String) -> String { tr("delete_download_message", title) }
 
     // MARK: - Settings Screen
     public static var settingsTitle: String { tr("settings_title") }

@@ -847,6 +847,74 @@
         }
       }
     },
+    "clear_all_downloads_message_both": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Are you sure you want to delete all downloaded movies and series?\n\nThis action cannot be undone."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apakah Anda yakin ingin menghapus semua film dan serial yang telah diunduh?\n\nAksi ini tidak dapat dibatalkan."
+          }
+        }
+      }
+    },
+    "clear_all_downloads_message_movies": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Are you sure you want to delete all downloaded movies?\n\nThis action cannot be undone."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apakah Anda yakin ingin menghapus semua film yang telah diunduh?\n\nAksi ini tidak dapat dibatalkan."
+          }
+        }
+      }
+    },
+    "clear_all_downloads_message_series": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Are you sure you want to delete all downloaded series?\n\nThis action cannot be undone."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apakah Anda yakin ingin menghapus semua serial yang telah diunduh?\n\nAksi ini tidak dapat dibatalkan."
+          }
+        }
+      }
+    },
+    "clear_all_downloads_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete All Downloads?"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hapus Semua Unduhan?"
+          }
+        }
+      }
+    },
     "clear_cache": {
       "extractionState": "manual",
       "localizations": {
@@ -996,6 +1064,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hapus"
+          }
+        }
+      }
+    },
+    "delete_download_message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Are you sure you want to delete \"%@\" from offline downloads?\n\nThis action cannot be undone."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apakah Anda yakin ingin menghapus \"%@\" dari unduhan offline?\n\nAksi ini tidak dapat dibatalkan."
+          }
+        }
+      }
+    },
+    "delete_download_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete Download?"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hapus Unduhan?"
           }
         }
       }

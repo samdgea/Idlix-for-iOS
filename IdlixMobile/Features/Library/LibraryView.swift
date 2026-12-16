@@ -12,6 +12,12 @@ public struct LibraryView: View {
 
     @State private var selectedTab = 0
     @State private var offlinePlaybackItem: OfflineDownloadItem?
+    @State private var showClearAllDownloadsAlert = false
+    @State private var pendingDeleteDownload: OfflineDownloadItem?
+    #if os(iOS)
+    @State private var horizontalSafeAreaLeading: CGFloat = 0
+    @State private var horizontalSafeAreaTrailing: CGFloat = 0
+    #endif
 
     public init() {}
 
@@ -45,11 +51,21 @@ public struct LibraryView: View {
                                 }
                                 .buttonStyle(.plain)
                                 .listRowBackground(Color(white: 0.08))
+                                #if os(iOS)
+                                .listRowInsets(
+                                    EdgeInsets(
+                                        top: 8,
+                                        leading: 16 + horizontalSafeAreaLeading,
+                                        bottom: 8,
+                                        trailing: 16 + horizontalSafeAreaTrailing
+                                    )
+                                )
+                                #endif
                                 .contextMenu {
                                     Button(role: .destructive) {
                                         historyStore.remove(contentId: item.contentId)
                                     } label: {
-                                        Label("Hapus", systemImage: "trash")
+                                        Label(L10n.delete, systemImage: "trash")
                                     }
                                 }
                             }
@@ -61,8 +77,9 @@ public struct LibraryView: View {
                             }
                         }
                         .listStyle(.plain)
-                        #if os(macOS)
                         .scrollContentBackground(.hidden)
+                        #if os(iOS)
+                        .ignoresSafeArea(.container, edges: .horizontal)
                         #endif
                     }
                 } else {
@@ -89,6 +106,24 @@ public struct LibraryView: View {
                                     }
                                 )
                                 .listRowBackground(Color(white: 0.08))
+                                #if os(iOS)
+                                .listRowInsets(
+                                    EdgeInsets(
+                                        top: 8,
+                                        leading: 16 + horizontalSafeAreaLeading,
+                                        bottom: 8,
+                                        trailing: 16 + horizontalSafeAreaTrailing
+                                    )
+                                )
+                                #endif
+                                .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                                    Button {
+                                        pendingDeleteDownload = download
+                                    } label: {
+                                        Label(L10n.delete, systemImage: "trash")
+                                    }
+                                    .tint(.red)
+                                }
                                 .contextMenu {
                                     if let fileURL = download.exportedFileURL {
                                         Button {
@@ -105,27 +140,37 @@ public struct LibraryView: View {
                                         }
                                     }
                                     Button(role: .destructive) {
-                                        downloadStore.remove(contentId: download.contentId)
+                                        pendingDeleteDownload = download
                                     } label: {
-                                        Label("Hapus", systemImage: "trash")
+                                        Label(L10n.delete, systemImage: "trash")
                                     }
-                                }
-                            }
-                            .onDelete { indices in
-                                for idx in indices {
-                                    let item = downloadStore.downloads[idx]
-                                    downloadStore.remove(contentId: item.contentId)
                                 }
                             }
                         }
                         .listStyle(.plain)
-                        #if os(macOS)
                         .scrollContentBackground(.hidden)
+                        #if os(iOS)
+                        .ignoresSafeArea(.container, edges: .horizontal)
                         #endif
                     }
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            #if os(iOS)
+            .background {
+                GeometryReader { proxy in
+                    Color.clear
+                        .onAppear {
+                            horizontalSafeAreaLeading = proxy.safeAreaInsets.leading
+                            horizontalSafeAreaTrailing = proxy.safeAreaInsets.trailing
+                        }
+                        .onChange(of: proxy.safeAreaInsets) { _, newInsets in
+                            horizontalSafeAreaLeading = newInsets.leading
+                            horizontalSafeAreaTrailing = newInsets.trailing
+                        }
+                }
+            }
+            #endif
             .background(Color(white: 0.05).ignoresSafeArea())
             .navigationTitle(L10n.myLibrary)
             .inlineNavigationBarTitleDisplayMode()
@@ -141,7 +186,7 @@ public struct LibraryView: View {
                                 if selectedTab == 0 {
                                     historyStore.clearAll()
                                 } else {
-                                    downloadStore.clearAll()
+                                    showClearAllDownloadsAlert = true
                                 }
                             }
                             .font(.caption)
@@ -163,13 +208,43 @@ public struct LibraryView: View {
                             if selectedTab == 0 {
                                 historyStore.clearAll()
                             } else {
-                                downloadStore.clearAll()
+                                showClearAllDownloadsAlert = true
                             }
                         }
                         .foregroundColor(.red)
                     }
                 }
                 #endif
+            }
+            .alert(L10n.clearAllDownloadsTitle, isPresented: $showClearAllDownloadsAlert) {
+                Button(L10n.clearAll, role: .destructive) {
+                    DownloadManager.shared.cancelAll()
+                }
+                Button(L10n.cancel, role: .cancel) {}
+            } message: {
+                Text(Self.clearAllDownloadsMessage(for: downloadStore.downloads))
+            }
+            .alert(
+                L10n.deleteDownloadTitle,
+                isPresented: Binding(
+                    get: { pendingDeleteDownload != nil },
+                    set: { isPresented in
+                        if !isPresented {
+                            pendingDeleteDownload = nil
+                        }
+                    }
+                ),
+                presenting: pendingDeleteDownload
+            ) { item in
+                Button(L10n.delete, role: .destructive) {
+                    DownloadManager.shared.cancel(contentId: item.contentId)
+                    pendingDeleteDownload = nil
+                }
+                Button(L10n.cancel, role: .cancel) {
+                    pendingDeleteDownload = nil
+                }
+            } message: { item in
+                Text(L10n.deleteDownloadMessage(Self.deleteConfirmationDisplayTitle(for: item)))
             }
             .playerFullScreenPresentation(item: $offlinePlaybackItem) { item in
                 if let offlineUrl = item.preferredOfflinePlaybackUrlString {
@@ -189,6 +264,33 @@ public struct LibraryView: View {
                 }
             }
         }
+    }
+
+    static func clearAllDownloadsMessage(for downloads: [OfflineDownloadItem]) -> String {
+        let hasMovies = downloads.contains { $0.contentType.lowercased() == "movie" }
+        let hasSeries = downloads.contains { $0.contentType.lowercased() != "movie" }
+        switch (hasMovies, hasSeries) {
+        case (true, false):
+            return L10n.clearAllDownloadsMessageMovies
+        case (false, true):
+            return L10n.clearAllDownloadsMessageSeries
+        default:
+            return L10n.clearAllDownloadsMessageBoth
+        }
+    }
+
+    static func deleteConfirmationDisplayTitle(for item: OfflineDownloadItem) -> String {
+        let trimmed = item.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !trimmed.isEmpty {
+            return trimmed
+        }
+        if let seriesTitle = item.seriesTitle, !seriesTitle.isEmpty {
+            if let episodeTitle = item.episodeTitle, !episodeTitle.isEmpty {
+                return "\(seriesTitle) - \(episodeTitle)"
+            }
+            return seriesTitle
+        }
+        return item.contentId
     }
 
     private func revealInFiles(_ fileURL: URL) {

@@ -102,6 +102,12 @@
 "download_failed_format" = "Gagal: %@";
 "download_paused" = "Dijeda";
 "delete" = "Hapus";
+"clear_all_downloads_title" = "Hapus Semua Unduhan?";
+"clear_all_downloads_message_both" = "Apakah Anda yakin ingin menghapus semua film dan serial yang telah diunduh?\n\nAksi ini tidak dapat dibatalkan.";
+"clear_all_downloads_message_movies" = "Apakah Anda yakin ingin menghapus semua film yang telah diunduh?\n\nAksi ini tidak dapat dibatalkan.";
+"clear_all_downloads_message_series" = "Apakah Anda yakin ingin menghapus semua serial yang telah diunduh?\n\nAksi ini tidak dapat dibatalkan.";
+"delete_download_title" = "Hapus Unduhan?";
+"delete_download_message" = "Apakah Anda yakin ingin menghapus \"%@\" dari unduhan offline?\n\nAksi ini tidak dapat dibatalkan.";
 
 /* Layar Pengaturan */
 "settings_title" = "Pengaturan";

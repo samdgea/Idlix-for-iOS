@@ -42,7 +42,8 @@ final class OfflineExportAndSettingsTests: XCTestCase {
             year: "2014"
         )
         let (movieFolder, movieBase) = OfflineStorage.exportFolderAndBaseName(for: movie)
-        XCTAssertEqual(movieFolder.lastPathComponent, "Movies")
+        XCTAssertEqual(movieFolder.lastPathComponent, "Interstellar IMAX (2014)")
+        XCTAssertEqual(movieFolder.deletingLastPathComponent().lastPathComponent, "Movies")
         XCTAssertEqual(movieBase, "Interstellar IMAX (2014)")
 
         let episode = OfflineDownloadItem(
@@ -56,8 +57,9 @@ final class OfflineExportAndSettingsTests: XCTestCase {
             episodeNumber: 2
         )
         let (epFolder, epBase) = OfflineStorage.exportFolderAndBaseName(for: episode)
-        XCTAssertEqual(epFolder.lastPathComponent, "Breaking Bad")
-        XCTAssertEqual(epFolder.deletingLastPathComponent().lastPathComponent, "Series")
+        XCTAssertEqual(epFolder.lastPathComponent, "S01E02 - Cat's in the Bag")
+        XCTAssertEqual(epFolder.deletingLastPathComponent().lastPathComponent, "Breaking Bad")
+        XCTAssertEqual(epFolder.deletingLastPathComponent().deletingLastPathComponent().lastPathComponent, "Series")
         XCTAssertEqual(epBase, "S01E02 - Cat's in the Bag")
     }
 
@@ -109,5 +111,72 @@ final class OfflineExportAndSettingsTests: XCTestCase {
         let boostedNegPeak = AudioVolumeBooster.applyGain(-0.95, gain: 1.5)
         XCTAssertLessThan(boostedNegPeak, -0.85)
         XCTAssertGreaterThanOrEqual(boostedNegPeak, -1.0)
+    }
+
+    func testClearAllDownloadsConfirmationMessageSelection() {
+        let movie = OfflineDownloadItem(
+            contentId: "m1",
+            contentType: "movie",
+            slug: "inception",
+            title: "Inception"
+        )
+        let episode = OfflineDownloadItem(
+            contentId: "e1",
+            contentType: "episode",
+            slug: "dark",
+            title: "Dark - S1E1: Secrets",
+            seriesTitle: "Dark",
+            episodeTitle: "S1E1: Secrets",
+            seasonNumber: 1,
+            episodeNumber: 1
+        )
+
+        XCTAssertEqual(
+            LibraryView.clearAllDownloadsMessage(for: [movie]),
+            L10n.clearAllDownloadsMessageMovies
+        )
+        XCTAssertEqual(
+            LibraryView.clearAllDownloadsMessage(for: [episode]),
+            L10n.clearAllDownloadsMessageSeries
+        )
+        XCTAssertEqual(
+            LibraryView.clearAllDownloadsMessage(for: [movie, episode]),
+            L10n.clearAllDownloadsMessageBoth
+        )
+        XCTAssertEqual(
+            LibraryView.clearAllDownloadsMessage(for: []),
+            L10n.clearAllDownloadsMessageBoth
+        )
+    }
+
+    func testDeleteConfirmationDisplayTitleFallbacks() {
+        let movie = OfflineDownloadItem(
+            contentId: "m1",
+            contentType: "movie",
+            slug: "inception",
+            title: "Inception"
+        )
+        XCTAssertEqual(LibraryView.deleteConfirmationDisplayTitle(for: movie), "Inception")
+
+        let untitledEpisode = OfflineDownloadItem(
+            contentId: "e1",
+            contentType: "episode",
+            slug: "dark",
+            title: "   ",
+            seriesTitle: "Dark",
+            episodeTitle: "S1E1: Secrets"
+        )
+        XCTAssertEqual(
+            LibraryView.deleteConfirmationDisplayTitle(for: untitledEpisode),
+            "Dark - S1E1: Secrets"
+        )
+
+        let idOnly = OfflineDownloadItem(
+            contentId: "fallback-id",
+            contentType: "movie",
+            slug: "unknown",
+            title: ""
+        )
+        XCTAssertEqual(LibraryView.deleteConfirmationDisplayTitle(for: idOnly), "fallback-id")
     }
 }

@@ -102,6 +102,12 @@
 "download_failed_format" = "Failed: %@";
 "download_paused" = "Paused";
 "delete" = "Delete";
+"clear_all_downloads_title" = "Delete All Downloads?";
+"clear_all_downloads_message_both" = "Are you sure you want to delete all downloaded movies and series?\n\nThis action cannot be undone.";
+"clear_all_downloads_message_movies" = "Are you sure you want to delete all downloaded movies?\n\nThis action cannot be undone.";
+"clear_all_downloads_message_series" = "Are you sure you want to delete all downloaded series?\n\nThis action cannot be undone.";
+"delete_download_title" = "Delete Download?";
+"delete_download_message" = "Are you sure you want to delete \"%@\" from offline downloads?\n\nThis action cannot be undone.";
 
 /* Settings Screen */
 "settings_title" = "Settings";

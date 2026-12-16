@@ -1,4 +1,7 @@
 import SwiftUI
+#if os(macOS)
+import AppKit
+#endif
 
 #if os(macOS)
 private enum MacSidebarDestination: Hashable {
@@ -17,7 +20,12 @@ public struct MainTabView: View {
     @State private var selectedTab = 0
     #elseif os(macOS)
     @State private var selection: MacSidebarDestination? = .home
+    @State private var columnVisibility: NavigationSplitViewVisibility = .all
+    @State private var savedColumnVisibility: NavigationSplitViewVisibility = .all
+    @State private var isFullScreen = false
+    @State private var hostedWindow: NSWindow?
     @ObservedObject private var authStore = AuthSessionStore.shared
+    @ObservedObject private var overlayCoordinator = MacPlayerOverlayCoordinator.shared
     #endif
 
     public init() {}
@@ -57,8 +65,10 @@ public struct MainTabView: View {
         }
         .accentColor(.yellow)
         #elseif os(macOS)
+        let shouldHideSidebarToggle = isFullScreen || overlayCoordinator.isPresenting
+
         MacWindowModalHost {
-            NavigationSplitView {
+            NavigationSplitView(columnVisibility: $columnVisibility) {
                 List(selection: $selection) {
                     VStack(alignment: .leading, spacing: 6) {
                         Image("idlix_logo")
@@ -107,6 +117,7 @@ public struct MainTabView: View {
                 }
                 .listStyle(.sidebar)
                 .navigationSplitViewColumnWidth(min: 200, ideal: 220, max: 260)
+                .toolbar(removing: shouldHideSidebarToggle ? .sidebarToggle : nil)
             } detail: {
                 switch selection ?? .home {
                 case .home:
@@ -132,6 +143,72 @@ public struct MainTabView: View {
             .accentColor(.yellow)
             .tint(.yellow)
         }
+        .background(
+            MacWindowObserver(
+                onWindowResolved: { window in
+                    if hostedWindow !== window {
+                        hostedWindow = window
+                    }
+                    let fullScreen = window.styleMask.contains(.fullScreen)
+                    if isFullScreen != fullScreen {
+                        isFullScreen = fullScreen
+                    }
+                    syncMacWindowChrome(
+                        for: window,
+                        fullScreen: fullScreen,
+                        presentingPlayer: overlayCoordinator.isPresenting
+                    )
+                },
+                onFullScreenChange: { window, fullScreen in
+                    hostedWindow = window
+                    if isFullScreen != fullScreen {
+                        isFullScreen = fullScreen
+                    }
+                    if fullScreen && !overlayCoordinator.isPresenting && columnVisibility == .detailOnly {
+                        columnVisibility = .all
+                    }
+                    syncMacWindowChrome(
+                        for: window,
+                        fullScreen: fullScreen,
+                        presentingPlayer: overlayCoordinator.isPresenting
+                    )
+                }
+            )
+        )
+        .onChange(of: overlayCoordinator.isPresenting) { _, isPresenting in
+            if isPresenting {
+                savedColumnVisibility = columnVisibility
+                columnVisibility = .detailOnly
+            } else {
+                columnVisibility = isFullScreen ? .all : savedColumnVisibility
+            }
+            syncMacWindowChrome(
+                for: hostedWindow,
+                fullScreen: isFullScreen,
+                presentingPlayer: isPresenting
+            )
+        }
         #endif
     }
+
+    #if os(macOS)
+    private func syncMacWindowChrome(
+        for window: NSWindow?,
+        fullScreen: Bool,
+        presentingPlayer: Bool
+    ) {
+        MacWindowHelper.syncWindowChrome(
+            for: window,
+            isFullScreen: fullScreen,
+            isPlayerPresented: presentingPlayer
+        )
+        DispatchQueue.main.async {
+            MacWindowHelper.syncWindowChrome(
+                for: window ?? hostedWindow,
+                isFullScreen: isFullScreen,
+                isPlayerPresented: overlayCoordinator.isPresenting
+            )
+        }
+    }
+    #endif
 }

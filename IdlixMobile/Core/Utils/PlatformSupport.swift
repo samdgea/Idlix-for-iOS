@@ -44,6 +44,10 @@ public final class MacPlayerOverlayCoordinator: ObservableObject {
     @Published public private(set) var overlayID: UUID?
     @Published public private(set) var overlayView: AnyView?
 
+    public var isPresenting: Bool {
+        overlayView != nil
+    }
+
     private init() {}
 
     public func present(id: UUID, @ViewBuilder content: () -> some View) {
@@ -84,6 +88,172 @@ public enum MacWindowHelper {
         guard let window = activeWindow, window.styleMask.contains(.fullScreen) else { return }
         window.toggleFullScreen(nil)
     }
+
+    @MainActor
+    public static func syncWindowChrome(
+        for window: NSWindow?,
+        isFullScreen: Bool,
+        isPlayerPresented: Bool
+    ) {
+        guard let window = window ?? activeWindow else { return }
+
+        let shouldHideSidebarToggle = isFullScreen || isPlayerPresented
+
+        if let toolbar = window.toolbar {
+            let shouldShowToolbar = !isPlayerPresented
+            if toolbar.isVisible != shouldShowToolbar {
+                toolbar.isVisible = shouldShowToolbar
+            }
+
+            for item in toolbar.items where isSidebarToggleToolbarItem(item) {
+                item.isEnabled = !shouldHideSidebarToggle
+                item.view?.isHidden = shouldHideSidebarToggle
+            }
+        }
+
+        if let splitVC = findSplitViewController(in: window.contentViewController),
+           let sidebarItem = splitVC.splitViewItems.first {
+            let shouldAllowFullHeight = !isFullScreen && !isPlayerPresented
+            if sidebarItem.allowsFullHeightLayout != shouldAllowFullHeight {
+                sidebarItem.allowsFullHeightLayout = shouldAllowFullHeight
+            }
+            sidebarItem.viewController.view.isHidden = isPlayerPresented
+        }
+    }
+
+    private static func isSidebarToggleToolbarItem(_ item: NSToolbarItem) -> Bool {
+        if item.itemIdentifier == .toggleSidebar {
+            return true
+        }
+        return item.itemIdentifier.rawValue.lowercased().contains("togglesidebar")
+    }
+
+    private static func findSplitViewController(in controller: NSViewController?) -> NSSplitViewController? {
+        guard let controller else { return nil }
+        if let splitVC = controller as? NSSplitViewController {
+            return splitVC
+        }
+        for child in controller.children {
+            if let found = findSplitViewController(in: child) {
+                return found
+            }
+        }
+        return nil
+    }
+}
+
+public struct MacWindowObserver: NSViewRepresentable {
+    public let onWindowResolved: (NSWindow) -> Void
+    public let onFullScreenChange: (NSWindow, Bool) -> Void
+
+    public init(
+        onWindowResolved: @escaping (NSWindow) -> Void,
+        onFullScreenChange: @escaping (NSWindow, Bool) -> Void
+    ) {
+        self.onWindowResolved = onWindowResolved
+        self.onFullScreenChange = onFullScreenChange
+    }
+
+    public func makeCoordinator() -> Coordinator {
+        Coordinator(
+            onWindowResolved: onWindowResolved,
+            onFullScreenChange: onFullScreenChange
+        )
+    }
+
+    public func makeNSView(context: Context) -> ObserverNSView {
+        let view = ObserverNSView()
+        view.onWindowAttach = { [weak coordinator = context.coordinator] window in
+            coordinator?.attach(to: window)
+        }
+        return view
+    }
+
+    public func updateNSView(_ nsView: ObserverNSView, context: Context) {
+        context.coordinator.onWindowResolved = onWindowResolved
+        context.coordinator.onFullScreenChange = onFullScreenChange
+        if let window = nsView.window {
+            context.coordinator.attach(to: window)
+        }
+    }
+
+    public final class ObserverNSView: NSView {
+        var onWindowAttach: ((NSWindow) -> Void)?
+
+        public override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            if let window {
+                onWindowAttach?(window)
+            }
+        }
+    }
+
+    public final class Coordinator {
+        var onWindowResolved: (NSWindow) -> Void
+        var onFullScreenChange: (NSWindow, Bool) -> Void
+
+        private weak var observedWindow: NSWindow?
+        private var observers: [NSObjectProtocol] = []
+
+        init(
+            onWindowResolved: @escaping (NSWindow) -> Void,
+            onFullScreenChange: @escaping (NSWindow, Bool) -> Void
+        ) {
+            self.onWindowResolved = onWindowResolved
+            self.onFullScreenChange = onFullScreenChange
+        }
+
+        deinit {
+            removeObservers()
+        }
+
+        func attach(to window: NSWindow) {
+            guard observedWindow !== window else { return }
+            removeObservers()
+            observedWindow = window
+
+            let center = NotificationCenter.default
+            observers = [
+                center.addObserver(
+                    forName: NSWindow.willEnterFullScreenNotification,
+                    object: window,
+                    queue: .main
+                ) { [weak self, weak window] _ in
+                    guard let self, let window else { return }
+                    self.onFullScreenChange(window, true)
+                },
+                center.addObserver(
+                    forName: NSWindow.didEnterFullScreenNotification,
+                    object: window,
+                    queue: .main
+                ) { [weak self, weak window] _ in
+                    guard let self, let window else { return }
+                    self.onFullScreenChange(window, true)
+                },
+                center.addObserver(
+                    forName: NSWindow.didExitFullScreenNotification,
+                    object: window,
+                    queue: .main
+                ) { [weak self, weak window] _ in
+                    guard let self, let window else { return }
+                    self.onFullScreenChange(window, false)
+                }
+            ]
+
+            DispatchQueue.main.async { [weak self, weak window] in
+                guard let self, let window else { return }
+                self.onWindowResolved(window)
+            }
+        }
+
+        private func removeObservers() {
+            let center = NotificationCenter.default
+            for observer in observers {
+                center.removeObserver(observer)
+            }
+            observers.removeAll()
+        }
+    }
 }
 
 public struct MacWindowModalHost<Content: View>: View {
@@ -97,7 +267,9 @@ public struct MacWindowModalHost<Content: View>: View {
     public var body: some View {
         ZStack {
             content
-                .allowsHitTesting(coordinator.overlayView == nil)
+                .opacity(coordinator.isPresenting ? 0 : 1)
+                .allowsHitTesting(!coordinator.isPresenting)
+                .accessibilityHidden(coordinator.isPresenting)
 
             if let overlayView = coordinator.overlayView {
                 overlayView
@@ -106,7 +278,7 @@ public struct MacWindowModalHost<Content: View>: View {
                     .zIndex(100)
             }
         }
-        .animation(.easeInOut(duration: 0.2), value: coordinator.overlayID != nil)
+        .animation(.easeInOut(duration: 0.2), value: coordinator.isPresenting)
     }
 }
 

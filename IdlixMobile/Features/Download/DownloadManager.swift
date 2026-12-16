@@ -409,6 +409,16 @@ public final class DownloadManager: ObservableObject {
         store.remove(contentId: contentId)
     }
 
+    public func cancelAll() {
+        for task in activeTasks.values {
+            task.cancel()
+        }
+        activeTasks.removeAll()
+        legacyExportTask?.cancel()
+        legacyExportTask = nil
+        store.clearAll()
+    }
+
     private func updateItem(contentId: String, mutate: (inout OfflineDownloadItem) -> Void) {
         if var item = store.getItem(contentId: contentId) {
             mutate(&item)

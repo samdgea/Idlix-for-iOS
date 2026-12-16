@@ -5,7 +5,7 @@ import Foundation
 /// - Raw HLS working files live in `Application Support/Downloads/<contentId>/` so they stay
 ///   out of the Files app.
 /// - Finished, user-facing MP4 files live in `Documents/` (exposed through `UIFileSharingEnabled`):
-///   `Movies/<Title> (<Year>).mp4` and `Series/<Series>/S01E02 - <Episode>.mp4`.
+///   `Movies/<Title> (<Year>)/<Title> (<Year>).mp4` and `Series/<Series>/<S01E02 - Episode>/<S01E02 - Episode>.mp4`.
 public enum OfflineStorage {
     public static var documentsRoot: URL {
         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
@@ -82,8 +82,11 @@ public enum OfflineStorage {
 
         if isEpisode {
             let series = sanitizeFileName(item.seriesTitle ?? "").nonEmpty ?? "Series"
-            let folder = seriesFolder.appendingPathComponent(series, isDirectory: true)
-            return (folder, episodeBaseName(for: item))
+            let episodeName = episodeBaseName(for: item)
+            let folder = seriesFolder
+                .appendingPathComponent(series, isDirectory: true)
+                .appendingPathComponent(episodeName, isDirectory: true)
+            return (folder, episodeName)
         }
 
         var name = sanitizeFileName(item.title).nonEmpty ?? item.contentId
@@ -92,7 +95,8 @@ public enum OfflineStorage {
            !name.contains("(\(year))") {
             name += " (\(year))"
         }
-        return (moviesFolder, name)
+        let folder = moviesFolder.appendingPathComponent(name, isDirectory: true)
+        return (folder, name)
     }
 
     static func episodeBaseName(for item: OfflineDownloadItem) -> String {
