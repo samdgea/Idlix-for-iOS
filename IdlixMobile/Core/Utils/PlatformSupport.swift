@@ -75,7 +75,12 @@ public enum MacWindowHelper {
 
     @MainActor
     public static var isFullScreen: Bool {
-        activeWindow?.styleMask.contains(.fullScreen) ?? false
+        isFullScreen(in: nil)
+    }
+
+    @MainActor
+    public static func isFullScreen(in window: NSWindow? = nil) -> Bool {
+        (window ?? activeWindow)?.styleMask.contains(.fullScreen) ?? false
     }
 
     @MainActor
@@ -84,9 +89,9 @@ public enum MacWindowHelper {
     }
 
     @MainActor
-    public static func exitFullScreenIfNeeded() {
-        guard let window = activeWindow, window.styleMask.contains(.fullScreen) else { return }
-        window.toggleFullScreen(nil)
+    public static func exitFullScreenIfNeeded(in window: NSWindow? = nil) {
+        guard let target = window ?? activeWindow, target.styleMask.contains(.fullScreen) else { return }
+        target.toggleFullScreen(nil)
     }
 
     @MainActor

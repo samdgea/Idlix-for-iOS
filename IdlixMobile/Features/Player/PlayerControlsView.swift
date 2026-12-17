@@ -303,7 +303,7 @@ public struct PlayerControlsView: View {
                             }
                             .macPlainButtonStyle()
                             #if os(macOS)
-                            .help("Toggle Fullscreen (F)")
+                            .help(isFullscreen ? "Exit Fullscreen (Esc / F)" : "Toggle Fullscreen (F)")
                             #endif
                             .padding(.leading, 4)
                         }

@@ -18,6 +18,8 @@ public struct PlayerView: View {
     @State private var keyboardHudText: String?
     @State private var keyboardHudIcon: String?
     @State private var keyboardHudTask: Task<Void, Never>?
+    @State private var isTransitioningFullScreen = false
+    @State private var escapeKeyMonitor = MacEscapeKeyMonitor()
     #endif
 
     public let onDismiss: () -> Void
@@ -289,8 +291,11 @@ public struct PlayerView: View {
             return .handled
         }
         .onKeyPress(.escape) {
-            if MacWindowHelper.isFullScreen {
-                MacWindowHelper.toggleFullScreen()
+            if isTransitioningFullScreen {
+                return .handled
+            }
+            if MacWindowHelper.isFullScreen || viewModel.isFullscreen {
+                MacWindowHelper.exitFullScreenIfNeeded()
             } else {
                 viewModel.cleanup()
                 onDismiss()
@@ -322,11 +327,30 @@ public struct PlayerView: View {
                 return .ignored
             }
         }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.willEnterFullScreenNotification)) { _ in
+            isTransitioningFullScreen = true
+        }
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didEnterFullScreenNotification)) { _ in
+            isTransitioningFullScreen = false
             viewModel.isFullscreen = true
+            isPlayerFocused = true
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.willExitFullScreenNotification)) { _ in
+            isTransitioningFullScreen = true
         }
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didExitFullScreenNotification)) { _ in
+            isTransitioningFullScreen = false
             viewModel.isFullscreen = false
+            isPlayerFocused = true
+        }
+        .onChange(of: viewModel.isShowingSubtitlePicker) { _, showing in
+            if !showing { isPlayerFocused = true }
+        }
+        .onChange(of: isShowingPositionEditor) { _, showing in
+            if !showing { isPlayerFocused = true }
+        }
+        .onChange(of: isShowingAccountSheet) { _, showing in
+            if !showing { isPlayerFocused = true }
         }
         #endif
         .onAppear {
@@ -334,6 +358,7 @@ public struct PlayerView: View {
             #if os(macOS)
             viewModel.isFullscreen = MacWindowHelper.isFullScreen
             isPlayerFocused = true
+            startEscapeKeyMonitor()
             #endif
         }
         .onDisappear {
@@ -342,11 +367,50 @@ public struct PlayerView: View {
             AppDelegate.restoreDefaultOrientation(preferPortrait: true)
             #elseif os(macOS)
             keyboardHudTask?.cancel()
+            escapeKeyMonitor.stop()
             #endif
         }
     }
 
     #if os(macOS)
+    private func startEscapeKeyMonitor() {
+        escapeKeyMonitor.start { event in
+            MainActor.assumeIsolated {
+                // Let sheets, alerts, or text inputs handle Escape normally
+                if viewModel.isShowingSubtitlePicker || isShowingPositionEditor || isShowingAccountSheet {
+                    return false
+                }
+                if NSApp.modalWindow != nil {
+                    return false
+                }
+                if let eventWindow = event.window {
+                    if eventWindow.sheetParent != nil || eventWindow.attachedSheet != nil {
+                        return false
+                    }
+                    if eventWindow.firstResponder is NSText {
+                        return false
+                    }
+                }
+
+                let targetWindow = event.window ?? MacWindowHelper.activeWindow
+                let isWindowFullScreen = MacWindowHelper.isFullScreen(in: targetWindow) || viewModel.isFullscreen
+
+                if isTransitioningFullScreen {
+                    return true
+                }
+
+                guard isWindowFullScreen else {
+                    return false
+                }
+
+                if !event.isARepeat {
+                    MacWindowHelper.exitFullScreenIfNeeded(in: targetWindow)
+                }
+                return true
+            }
+        }
+    }
+
     private func showMacHud(icon: String, text: String) {
         keyboardHudTask?.cancel()
         withAnimation(.easeOut(duration: 0.12)) {
@@ -404,6 +468,36 @@ private struct VideoPlayerWrapper: UIViewRepresentable {
     }
 }
 #elseif os(macOS)
+private final class MacEscapeKeyMonitor {
+    private var monitor: Any?
+
+    func start(onEscape: @escaping (NSEvent) -> Bool) {
+        stop()
+        monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            // 53 is the macOS hardware keyCode for Escape
+            guard event.keyCode == 53 else { return event }
+            let disallowedModifiers: NSEvent.ModifierFlags = [.command, .option, .control, .shift]
+            guard event.modifierFlags.intersection(disallowedModifiers).isEmpty else {
+                return event
+            }
+            return onEscape(event) ? nil : event
+        }
+    }
+
+    func stop() {
+        if let monitor {
+            NSEvent.removeMonitor(monitor)
+            self.monitor = nil
+        }
+    }
+
+    deinit {
+        if let monitor {
+            NSEvent.removeMonitor(monitor)
+        }
+    }
+}
+
 private final class PlayerLayerNSView: NSView {
     let playerLayer = AVPlayerLayer()
 
